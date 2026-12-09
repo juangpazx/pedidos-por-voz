@@ -72,9 +72,25 @@ That gap is what the LLM is paid for: 9 orders out of 50 that would have shipped
 about a third of a cent per order. It also flagged all 4 products not in the catalog, which the rules
 silently drop.
 
-**Caveat.** 50 cases written by one person is a small, friendly set, and Claude saturates it. The next
-step is a harder set built from real transcribed voice notes, where Whisper errors and background noise
-come in.
+### From voice notes
+
+The same 50 orders were spoken with a Spanish text-to-speech voice at five speeds, mixed with bar-like
+background noise at 15 dB SNR, encoded as 16 kHz OGG/Opus like a WhatsApp note, and transcribed by
+`faster-whisper` (small, CPU). Then both engines read the transcripts. Results: [evals/results_audio.md](evals/results_audio.md).
+
+| Engine | Exact order, from audio | Cost per 50 orders |
+|---|---|---|
+| Rule-based parser | 78% | $0 |
+| Claude Opus 5.5 | **100%** | $0.19 |
+
+Whisper made real mistakes: *"coca-siru"* for "coca zero", *"aljambras"* for "alhambras",
+*"2 caja hastaánica"* for "2 cajas tónica", *"Coca-Cola Siro huidos normales"* for "coca colas zero y dos
+normales". The rules broke on each one. Claude recovered all of them from context and the catalog.
+
+**Caveat.** 50 cases written by one person is a small, friendly set, and Claude saturates it. A synthetic
+voice is also cleaner than a real bar owner on a terrace. The next step is a set of real voice notes.
+Rebuild the audio with `evals/tts.ps1` (Windows) and `evals/make_audio.py`, then run
+`python evals/run_eval.py --audio`.
 
 Reproduce:
 
@@ -103,6 +119,8 @@ Without `?api=` the demo runs in the browser with the rule-based parser only.
 | `GET /api/orders.csv` | Every order line, for the warehouse sheet. |
 
 ### Connect WhatsApp
+
+The webhook follows the WhatsApp Cloud API format but has not been tested against a live Meta number yet.
 
 1. Create an app at developers.facebook.com and add the WhatsApp product. Meta gives a free test number.
 2. Set `WA_TOKEN`, `WA_PHONE_ID` and a `WA_VERIFY_TOKEN` of your choice.

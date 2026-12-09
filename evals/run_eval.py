@@ -2,6 +2,7 @@
 
     python evals/run_eval.py            # rules + Claude
     python evals/run_eval.py --rules    # rules only, free
+    python evals/run_eval.py --audio    # messages come from Whisper on evals/audio/*.ogg
 
 An order counts as correct only if every product AND every quantity match.
 """
@@ -16,6 +17,21 @@ sys.path.insert(0, str(ROOT.parent / "app"))
 from extract import CUSTOMERS, extract_claude, extract_rules  # noqa: E402
 
 CASES = [json.loads(line) for line in (ROOT / "cases.jsonl").read_text("utf-8").splitlines()]
+AUDIO = "--audio" in sys.argv
+OUT = "results_audio" if AUDIO else "results"
+
+
+def transcripts():
+    """Whisper once per voice note; cached so re-runs only pay for Claude."""
+    cache = ROOT / "transcripts.json"
+    done = json.loads(cache.read_text("utf-8")) if cache.exists() else {}
+    from transcribe import transcribe
+    for c in CASES:
+        if str(c["id"]) not in done:
+            done[str(c["id"])] = transcribe((ROOT / "audio" / f'{c["id"]}.ogg').read_bytes())
+            print(c["id"], done[str(c["id"])])
+    cache.write_text(json.dumps(done, ensure_ascii=False, indent=1), "utf-8")
+    return done
 
 
 def run(engine, case):
@@ -26,7 +42,7 @@ def run(engine, case):
     exp, got = case["expected"], out["lines"]
     hit = sum(1 for k, v in got.items() if exp.get(k) == v)
     return {
-        "id": case["id"], "message": case["message"], "tags": case["tags"], "expected": exp, "got": got,
+        "id": case["id"], "message": case["message"], **({"said": case["said"]} if "said" in case else {}), "tags": case["tags"], "expected": exp, "got": got,
         "exact": got == exp, "hit": hit, "n_got": len(got), "n_exp": len(exp),
         "nf_ok": bool(out["not_found"]) == case["not_found"], "ms": out["ms"], "usd": out["usd"],
         **({"error": out["error"]} if "error" in out else {}),
@@ -51,11 +67,15 @@ def score(name, rows):
 
 
 def main():
+    if AUDIO:
+        heard = transcripts()
+        for c in CASES:
+            c["said"], c["message"] = c["message"], heard[str(c["id"])]
     results = [score("rules", [run(extract_rules, c) for c in CASES])]
     if "--rules" not in sys.argv:
         with ThreadPoolExecutor(5) as pool:
             results.append(score("claude", list(pool.map(lambda c: run(extract_claude, c), CASES))))
-    (ROOT / "results.json").write_text(json.dumps(results, ensure_ascii=False, indent=1), "utf-8")
+    (ROOT / f"{OUT}.json").write_text(json.dumps(results, ensure_ascii=False, indent=1), "utf-8")
 
     md = [f"# Eval results ({len(CASES)} orders)\n", "| Engine | Exact order | Line precision | Line recall | Unknown item flagged | p50 | p95 | Cost |",
           "|---|---|---|---|---|---|---|---|"]
@@ -69,8 +89,8 @@ def main():
     for r in results:
         misses = [x for x in r["rows"] if not x["exact"]]
         md.append(f'\n## {r["engine"]}: {len(misses)} wrong\n')
-        md += [f'- #{x["id"]} "{x["message"]}" expected `{x["expected"]}` got `{x["got"]}`' for x in misses]
-    (ROOT / "results.md").write_text("\n".join(md) + "\n", "utf-8")
+        md += [f'- #{x["id"]} ' + (f'said "{x["said"]}", Whisper heard ' if "said" in x else "") + f'"{x["message"]}" expected `{x["expected"]}` got `{x["got"]}`' for x in misses]
+    (ROOT / f"{OUT}.md").write_text("\n".join(md) + "\n", "utf-8")
     print("\n".join(md[:3 + len(results)]))
 
 
