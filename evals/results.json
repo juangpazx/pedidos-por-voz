@@ -1,0 +1,1134 @@
+[
+ {
+  "engine": "rules",
+  "exact": 0.82,
+  "precision": 0.9157894736842105,
+  "recall": 0.8969072164948454,
+  "not_found_flagged": 0.0,
+  "p50_ms": 1.0,
+  "p95_ms": 1,
+  "usd_total": 0.0,
+  "by_tag": {
+   "asr": "2/4",
+   "chitchat": "3/3",
+   "edit": "6/10",
+   "ellipsis": "0/1",
+   "idiom": "4/4",
+   "no_qty": "1/1",
+   "not_found": "4/4",
+   "pending": "5/7",
+   "self_correction": "0/1",
+   "simple": "16/16",
+   "slang": "3/3",
+   "telegraphic": "1/1",
+   "usual": "4/6",
+   "word_order": "0/1"
+  },
+  "rows": [
+   {
+    "id": 1,
+    "message": "Buenas, mándame tres cajas de coca cola y dos de fanta",
+    "tags": [
+     "simple"
+    ],
+    "expected": {
+     "coca33": 3,
+     "fanta": 2
+    },
+    "got": {
+     "coca33": 3,
+     "fanta": 2
+    },
+    "exact": true,
+    "hit": 2,
+    "n_got": 2,
+    "n_exp": 2,
+    "nf_ok": true,
+    "ms": 67,
+    "usd": 0.0
+   },
+   {
+    "id": 2,
+    "message": "dos kilos de café y cinco paquetes de servilletas",
+    "tags": [
+     "simple"
+    ],
+    "expected": {
+     "cafe": 2,
+     "servi": 5
+    },
+    "got": {
+     "cafe": 2,
+     "servi": 5
+    },
+    "exact": true,
+    "hit": 2,
+    "n_got": 2,
+    "n_exp": 2,
+    "nf_ok": true,
+    "ms": 1,
+    "usd": 0.0
+   },
+   {
+    "id": 3,
+    "message": "Illo ponme cuatro barriles de cruz campo y treinta bolsas de hielo",
+    "tags": [
+     "asr",
+     "slang"
+    ],
+    "expected": {
+     "cruz30": 4,
+     "hielo": 30
+    },
+    "got": {
+     "cruz30": 4,
+     "hielo": 30
+    },
+    "exact": true,
+    "hit": 2,
+    "n_got": 2,
+    "n_exp": 2,
+    "nf_ok": true,
+    "ms": 1,
+    "usd": 0.0
+   },
+   {
+    "id": 4,
+    "message": "Lo de siempre",
+    "tags": [
+     "usual"
+    ],
+    "expected": {
+     "tinto": 2,
+     "blanco": 2,
+     "agua50": 3
+    },
+    "got": {
+     "tinto": 2,
+     "blanco": 2,
+     "agua50": 3
+    },
+    "exact": true,
+    "hit": 3,
+    "n_got": 3,
+    "n_exp": 3,
+    "nf_ok": true,
+    "ms": 1,
+    "usd": 0.0
+   },
+   {
+    "id": 5,
+    "message": "lo de siempre pero sin la fanta",
+    "tags": [
+     "usual",
+     "edit"
+    ],
+    "expected": {
+     "coca33": 3,
+     "agua50": 2
+    },
+    "got": {
+     "coca33": 3,
+     "agua50": 2
+    },
+    "exact": true,
+    "hit": 2,
+    "n_got": 2,
+    "n_exp": 2,
+    "nf_ok": true,
+    "ms": 1,
+    "usd": 0.0
+   },
+   {
+    "id": 6,
+    "message": "lo de siempre y una caja más de tónica",
+    "tags": [
+     "usual",
+     "edit"
+    ],
+    "expected": {
+     "cruz30": 1,
+     "tonica": 3,
+     "hielo": 15
+    },
+    "got": {
+     "cruz30": 1,
+     "tonica": 1,
+     "hielo": 15
+    },
+    "exact": false,
+    "hit": 2,
+    "n_got": 3,
+    "n_exp": 3,
+    "nf_ok": true,
+    "ms": 1,
+    "usd": 0.0
+   },
+   {
+    "id": 7,
+    "message": "Quiero un par de cajas de coca zero",
+    "tags": [
+     "idiom"
+    ],
+    "expected": {
+     "coca0": 2
+    },
+    "got": {
+     "coca0": 2
+    },
+    "exact": true,
+    "hit": 1,
+    "n_got": 1,
+    "n_exp": 1,
+    "nf_ok": true,
+    "ms": 1,
+    "usd": 0.0
+   },
+   {
+    "id": 8,
+    "message": "media docena de kilos de cafe",
+    "tags": [
+     "idiom"
+    ],
+    "expected": {
+     "cafe": 6
+    },
+    "got": {
+     "cafe": 6
+    },
+    "exact": true,
+    "hit": 1,
+    "n_got": 1,
+    "n_exp": 1,
+    "nf_ok": true,
+    "ms": 1,
+    "usd": 0.0
+   },
+   {
+    "id": 9,
+    "message": "Oye, dos barriles de Cruzcampo y una caja de Red Bull",
+    "tags": [
+     "not_found"
+    ],
+    "expected": {
+     "cruz30": 2
+    },
+    "got": {
+     "cruz30": 2
+    },
+    "exact": true,
+    "hit": 1,
+    "n_got": 1,
+    "n_exp": 1,
+    "nf_ok": false,
+    "ms": 1,
+    "usd": 0.0
+   },
+   {
+    "id": 10,
+    "message": "tres cajas de rioja y dos de verdejo",
+    "tags": [
+     "simple"
+    ],
+    "expected": {
+     "tinto": 3,
+     "blanco": 2
+    },
+    "got": {
+     "tinto": 3,
+     "blanco": 2
+    },
+    "exact": true,
+    "hit": 2,
+    "n_got": 2,
+    "n_exp": 2,
+    "nf_ok": true,
+    "ms": 1,
+    "usd": 0.0
+   },
+   {
+    "id": 11,
+    "message": "quítame la fanta",
+    "tags": [
+     "pending",
+     "edit"
+    ],
+    "expected": {
+     "coca33": 3
+    },
+    "got": {
+     "coca33": 3
+    },
+    "exact": true,
+    "hit": 1,
+    "n_got": 1,
+    "n_exp": 1,
+    "nf_ok": true,
+    "ms": 1,
+    "usd": 0.0
+   },
+   {
+    "id": 12,
+    "message": "y añade diez bolsas de hielo",
+    "tags": [
+     "pending",
+     "edit"
+    ],
+    "expected": {
+     "coca33": 3,
+     "hielo": 10
+    },
+    "got": {
+     "coca33": 3,
+     "hielo": 10
+    },
+    "exact": true,
+    "hit": 2,
+    "n_got": 2,
+    "n_exp": 2,
+    "nf_ok": true,
+    "ms": 1,
+    "usd": 0.0
+   },
+   {
+    "id": 13,
+    "message": "mejor que sean cinco de coca",
+    "tags": [
+     "pending",
+     "edit"
+    ],
+    "expected": {
+     "coca33": 5,
+     "fanta": 1,
+     "agua50": 2
+    },
+    "got": {
+     "coca33": 5,
+     "fanta": 1,
+     "agua50": 2
+    },
+    "exact": true,
+    "hit": 3,
+    "n_got": 3,
+    "n_exp": 3,
+    "nf_ok": true,
+    "ms": 1,
+    "usd": 0.0
+   },
+   {
+    "id": 14,
+    "message": "buenas tardes, mándame una caja de victoria",
+    "tags": [
+     "simple"
+    ],
+    "expected": {
+     "vict33": 1
+    },
+    "got": {
+     "vict33": 1
+    },
+    "exact": true,
+    "hit": 1,
+    "n_got": 1,
+    "n_exp": 1,
+    "nf_ok": true,
+    "ms": 1,
+    "usd": 0.0
+   },
+   {
+    "id": 15,
+    "message": "ponme alhambras, cuatro cajas",
+    "tags": [
+     "word_order"
+    ],
+    "expected": {
+     "alham": 4
+    },
+    "got": {
+     "alham": 1
+    },
+    "exact": false,
+    "hit": 0,
+    "n_got": 1,
+    "n_exp": 1,
+    "nf_ok": true,
+    "ms": 1,
+    "usd": 0.0
+   },
+   {
+    "id": 16,
+    "message": "Necesito servilletas",
+    "tags": [
+     "no_qty"
+    ],
+    "expected": {
+     "servi": 1
+    },
+    "got": {
+     "servi": 1
+    },
+    "exact": true,
+    "hit": 1,
+    "n_got": 1,
+    "n_exp": 1,
+    "nf_ok": true,
+    "ms": 1,
+    "usd": 0.0
+   },
+   {
+    "id": 17,
+    "message": "doce packs de agua mineral para el finde",
+    "tags": [
+     "simple"
+    ],
+    "expected": {
+     "agua50": 12
+    },
+    "got": {
+     "agua50": 12
+    },
+    "exact": true,
+    "hit": 1,
+    "n_got": 1,
+    "n_exp": 1,
+    "nf_ok": true,
+    "ms": 1,
+    "usd": 0.0
+   },
+   {
+    "id": 18,
+    "message": "tres cocas, dos fantas y un pack de aguas",
+    "tags": [
+     "simple"
+    ],
+    "expected": {
+     "coca33": 3,
+     "fanta": 2,
+     "agua50": 1
+    },
+    "got": {
+     "coca33": 3,
+     "fanta": 2,
+     "agua50": 1
+    },
+    "exact": true,
+    "hit": 3,
+    "n_got": 3,
+    "n_exp": 3,
+    "nf_ok": true,
+    "ms": 1,
+    "usd": 0.0
+   },
+   {
+    "id": 19,
+    "message": "Hola guapa! Que tal todo? Mándame dos cajas de cocacola porfa",
+    "tags": [
+     "chitchat"
+    ],
+    "expected": {
+     "coca33": 2
+    },
+    "got": {
+     "coca33": 2
+    },
+    "exact": true,
+    "hit": 1,
+    "n_got": 1,
+    "n_exp": 1,
+    "nf_ok": true,
+    "ms": 1,
+    "usd": 0.0
+   },
+   {
+    "id": 20,
+    "message": "veinte bolsas de hielo y diez cajas de tónicas",
+    "tags": [
+     "simple"
+    ],
+    "expected": {
+     "hielo": 20,
+     "tonica": 10
+    },
+    "got": {
+     "hielo": 20,
+     "tonica": 10
+    },
+    "exact": true,
+    "hit": 2,
+    "n_got": 2,
+    "n_exp": 2,
+    "nf_ok": true,
+    "ms": 1,
+    "usd": 0.0
+   },
+   {
+    "id": 21,
+    "message": "4 barriles cruzcampo 2 cajas tonica 40 hielo",
+    "tags": [
+     "telegraphic"
+    ],
+    "expected": {
+     "cruz30": 4,
+     "tonica": 2,
+     "hielo": 40
+    },
+    "got": {
+     "cruz30": 4,
+     "tonica": 2,
+     "hielo": 40
+    },
+    "exact": true,
+    "hit": 3,
+    "n_got": 3,
+    "n_exp": 3,
+    "nf_ok": true,
+    "ms": 1,
+    "usd": 0.0
+   },
+   {
+    "id": 22,
+    "message": "una caja de vino blanco y otra de tinto",
+    "tags": [
+     "idiom"
+    ],
+    "expected": {
+     "blanco": 1,
+     "tinto": 1
+    },
+    "got": {
+     "blanco": 1,
+     "tinto": 1
+    },
+    "exact": true,
+    "hit": 2,
+    "n_got": 2,
+    "n_exp": 2,
+    "nf_ok": true,
+    "ms": 1,
+    "usd": 0.0
+   },
+   {
+    "id": 23,
+    "message": "tres kilos de café en grano y una botella de leche",
+    "tags": [
+     "not_found"
+    ],
+    "expected": {
+     "cafe": 3
+    },
+    "got": {
+     "cafe": 3
+    },
+    "exact": true,
+    "hit": 1,
+    "n_got": 1,
+    "n_exp": 1,
+    "nf_ok": false,
+    "ms": 1,
+    "usd": 0.0
+   },
+   {
+    "id": 24,
+    "message": "lo de siempre",
+    "tags": [
+     "usual"
+    ],
+    "expected": {
+     "servi": 4,
+     "coca33": 2,
+     "hielo": 10
+    },
+    "got": {
+     "servi": 4,
+     "coca33": 2,
+     "hielo": 10
+    },
+    "exact": true,
+    "hit": 3,
+    "n_got": 3,
+    "n_exp": 3,
+    "nf_ok": true,
+    "ms": 0,
+    "usd": 0.0
+   },
+   {
+    "id": 25,
+    "message": "lo de siempre de coca y dos fantas",
+    "tags": [
+     "usual"
+    ],
+    "expected": {
+     "coca33": 3,
+     "fanta": 2
+    },
+    "got": {
+     "coca33": 3,
+     "fanta": 2
+    },
+    "exact": true,
+    "hit": 2,
+    "n_got": 2,
+    "n_exp": 2,
+    "nf_ok": true,
+    "ms": 0,
+    "usd": 0.0
+   },
+   {
+    "id": 26,
+    "message": "al final no me mandes tónica",
+    "tags": [
+     "pending",
+     "edit"
+    ],
+    "expected": {
+     "cruz30": 2,
+     "hielo": 20
+    },
+    "got": {
+     "cruz30": 2,
+     "hielo": 20
+    },
+    "exact": true,
+    "hit": 2,
+    "n_got": 2,
+    "n_exp": 2,
+    "nf_ok": true,
+    "ms": 0,
+    "usd": 0.0
+   },
+   {
+    "id": 27,
+    "message": "otro barril más",
+    "tags": [
+     "pending",
+     "edit"
+    ],
+    "expected": {
+     "cruz30": 3,
+     "hielo": 20
+    },
+    "got": {
+     "cruz30": 2,
+     "hielo": 20
+    },
+    "exact": false,
+    "hit": 1,
+    "n_got": 2,
+    "n_exp": 2,
+    "nf_ok": true,
+    "ms": 0,
+    "usd": 0.0
+   },
+   {
+    "id": 28,
+    "message": "cinco cajas de quintos",
+    "tags": [
+     "slang"
+    ],
+    "expected": {
+     "vict33": 5
+    },
+    "got": {
+     "vict33": 5
+    },
+    "exact": true,
+    "hit": 1,
+    "n_got": 1,
+    "n_exp": 1,
+    "nf_ok": true,
+    "ms": 0,
+    "usd": 0.0
+   },
+   {
+    "id": 29,
+    "message": "dos kilos de café, no, mejor tres",
+    "tags": [
+     "self_correction"
+    ],
+    "expected": {
+     "cafe": 3
+    },
+    "got": {
+     "cafe": 2
+    },
+    "exact": false,
+    "hit": 0,
+    "n_got": 1,
+    "n_exp": 1,
+    "nf_ok": true,
+    "ms": 0,
+    "usd": 0.0
+   },
+   {
+    "id": 30,
+    "message": "ponme 2 de rueda, 2 de rioja y 6 de agua",
+    "tags": [
+     "simple"
+    ],
+    "expected": {
+     "blanco": 2,
+     "tinto": 2,
+     "agua50": 6
+    },
+    "got": {
+     "blanco": 2,
+     "tinto": 2,
+     "agua50": 6
+    },
+    "exact": true,
+    "hit": 3,
+    "n_got": 3,
+    "n_exp": 3,
+    "nf_ok": true,
+    "ms": 0,
+    "usd": 0.0
+   },
+   {
+    "id": 31,
+    "message": "Buenos días, para mañana quince bolsas de hielo, dos cajas de coca cola cero y una de fanta naranja",
+    "tags": [
+     "asr"
+    ],
+    "expected": {
+     "hielo": 15,
+     "coca0": 2,
+     "fanta": 1
+    },
+    "got": {
+     "hielo": 15,
+     "coca33": 2,
+     "fanta": 1
+    },
+    "exact": false,
+    "hit": 2,
+    "n_got": 3,
+    "n_exp": 3,
+    "nf_ok": true,
+    "ms": 1,
+    "usd": 0.0
+   },
+   {
+    "id": 32,
+    "message": "mándame tres coca colas zero y dos normales",
+    "tags": [
+     "ellipsis"
+    ],
+    "expected": {
+     "coca0": 3,
+     "coca33": 2
+    },
+    "got": {
+     "coca33": 3
+    },
+    "exact": false,
+    "hit": 0,
+    "n_got": 1,
+    "n_exp": 2,
+    "nf_ok": true,
+    "ms": 0,
+    "usd": 0.0
+   },
+   {
+    "id": 33,
+    "message": "un barril de cruzcampo, que el otro se ha acabado",
+    "tags": [
+     "chitchat"
+    ],
+    "expected": {
+     "cruz30": 1
+    },
+    "got": {
+     "cruz30": 1
+    },
+    "exact": true,
+    "hit": 1,
+    "n_got": 1,
+    "n_exp": 1,
+    "nf_ok": true,
+    "ms": 1,
+    "usd": 0.0
+   },
+   {
+    "id": 34,
+    "message": "treinta bolsas de hielo, que hoy viene calor, y seis cajas de agua",
+    "tags": [
+     "chitchat"
+    ],
+    "expected": {
+     "hielo": 30,
+     "agua50": 6
+    },
+    "got": {
+     "hielo": 30,
+     "agua50": 6
+    },
+    "exact": true,
+    "hit": 2,
+    "n_got": 2,
+    "n_exp": 2,
+    "nf_ok": true,
+    "ms": 1,
+    "usd": 0.0
+   },
+   {
+    "id": 35,
+    "message": "Tres paquetes de servilletas y dos kilos de café. Ah, y una caja de Coca-Cola",
+    "tags": [
+     "simple"
+    ],
+    "expected": {
+     "servi": 3,
+     "cafe": 2,
+     "coca33": 1
+    },
+    "got": {
+     "servi": 3,
+     "cafe": 2,
+     "coca33": 1
+    },
+    "exact": true,
+    "hit": 3,
+    "n_got": 3,
+    "n_exp": 3,
+    "nf_ok": true,
+    "ms": 1,
+    "usd": 0.0
+   },
+   {
+    "id": 36,
+    "message": "una caja de champán y dos de rioja",
+    "tags": [
+     "not_found"
+    ],
+    "expected": {
+     "tinto": 2
+    },
+    "got": {
+     "tinto": 2
+    },
+    "exact": true,
+    "hit": 1,
+    "n_got": 1,
+    "n_exp": 1,
+    "nf_ok": false,
+    "ms": 0,
+    "usd": 0.0
+   },
+   {
+    "id": 37,
+    "message": "perfecto pero que el hielo sean veinte",
+    "tags": [
+     "pending",
+     "edit"
+    ],
+    "expected": {
+     "servi": 4,
+     "coca33": 2,
+     "hielo": 20
+    },
+    "got": {
+     "servi": 4,
+     "coca33": 2,
+     "hielo": 1
+    },
+    "exact": false,
+    "hit": 2,
+    "n_got": 3,
+    "n_exp": 3,
+    "nf_ok": true,
+    "ms": 0,
+    "usd": 0.0
+   },
+   {
+    "id": 38,
+    "message": "dos de agua y dos de coca",
+    "tags": [
+     "simple"
+    ],
+    "expected": {
+     "agua50": 2,
+     "coca33": 2
+    },
+    "got": {
+     "agua50": 2,
+     "coca33": 2
+    },
+    "exact": true,
+    "hit": 2,
+    "n_got": 2,
+    "n_exp": 2,
+    "nf_ok": true,
+    "ms": 0,
+    "usd": 0.0
+   },
+   {
+    "id": 39,
+    "message": "ocho cajas de alhambra y cuatro de victoria",
+    "tags": [
+     "simple"
+    ],
+    "expected": {
+     "alham": 8,
+     "vict33": 4
+    },
+    "got": {
+     "alham": 8,
+     "vict33": 4
+    },
+    "exact": true,
+    "hit": 2,
+    "n_got": 2,
+    "n_exp": 2,
+    "nf_ok": true,
+    "ms": 0,
+    "usd": 0.0
+   },
+   {
+    "id": 40,
+    "message": "dos barriles de cruz campo y tres de mahou",
+    "tags": [
+     "not_found",
+     "asr"
+    ],
+    "expected": {
+     "cruz30": 2
+    },
+    "got": {
+     "cruz30": 2
+    },
+    "exact": true,
+    "hit": 1,
+    "n_got": 1,
+    "n_exp": 1,
+    "nf_ok": false,
+    "ms": 0,
+    "usd": 0.0
+   },
+   {
+    "id": 41,
+    "message": "un kilo de café",
+    "tags": [
+     "simple"
+    ],
+    "expected": {
+     "cafe": 1
+    },
+    "got": {
+     "cafe": 1
+    },
+    "exact": true,
+    "hit": 1,
+    "n_got": 1,
+    "n_exp": 1,
+    "nf_ok": true,
+    "ms": 0,
+    "usd": 0.0
+   },
+   {
+    "id": 42,
+    "message": "cuatro packs de agua y tres cajas de tinto. Gracias",
+    "tags": [
+     "simple"
+    ],
+    "expected": {
+     "agua50": 4,
+     "tinto": 3
+    },
+    "got": {
+     "agua50": 4,
+     "tinto": 3
+    },
+    "exact": true,
+    "hit": 2,
+    "n_got": 2,
+    "n_exp": 2,
+    "nf_ok": true,
+    "ms": 0,
+    "usd": 0.0
+   },
+   {
+    "id": 43,
+    "message": "illo tráeme diez cocas y cinco fantas",
+    "tags": [
+     "slang"
+    ],
+    "expected": {
+     "coca33": 10,
+     "fanta": 5
+    },
+    "got": {
+     "coca33": 10,
+     "fanta": 5
+    },
+    "exact": true,
+    "hit": 2,
+    "n_got": 2,
+    "n_exp": 2,
+    "nf_ok": true,
+    "ms": 0,
+    "usd": 0.0
+   },
+   {
+    "id": 44,
+    "message": "quita el agua y pon cuatro de fanta",
+    "tags": [
+     "pending",
+     "edit"
+    ],
+    "expected": {
+     "coca33": 3,
+     "fanta": 4
+    },
+    "got": {
+     "coca33": 3,
+     "fanta": 4
+    },
+    "exact": true,
+    "hit": 2,
+    "n_got": 2,
+    "n_exp": 2,
+    "nf_ok": true,
+    "ms": 1,
+    "usd": 0.0
+   },
+   {
+    "id": 45,
+    "message": "lo de siempre pero dos barriles en vez de uno",
+    "tags": [
+     "usual",
+     "edit"
+    ],
+    "expected": {
+     "cruz30": 2,
+     "tonica": 2,
+     "hielo": 15
+    },
+    "got": {
+     "cruz30": 1,
+     "tonica": 2,
+     "hielo": 15
+    },
+    "exact": false,
+    "hit": 2,
+    "n_got": 3,
+    "n_exp": 3,
+    "nf_ok": true,
+    "ms": 0,
+    "usd": 0.0
+   },
+   {
+    "id": 46,
+    "message": "cuarenta bolsas de hielo",
+    "tags": [
+     "simple"
+    ],
+    "expected": {
+     "hielo": 40
+    },
+    "got": {
+     "hielo": 40
+    },
+    "exact": true,
+    "hit": 1,
+    "n_got": 1,
+    "n_exp": 1,
+    "nf_ok": true,
+    "ms": 0,
+    "usd": 0.0
+   },
+   {
+    "id": 47,
+    "message": "Cinco de servilletas, tres de café y una caja de tónicas",
+    "tags": [
+     "simple"
+    ],
+    "expected": {
+     "servi": 5,
+     "cafe": 3,
+     "tonica": 1
+    },
+    "got": {
+     "servi": 5,
+     "cafe": 3,
+     "tonica": 1
+    },
+    "exact": true,
+    "hit": 3,
+    "n_got": 3,
+    "n_exp": 3,
+    "nf_ok": true,
+    "ms": 1,
+    "usd": 0.0
+   },
+   {
+    "id": 48,
+    "message": "seis cajas de agua y una de rioja y otra de rueda",
+    "tags": [
+     "idiom"
+    ],
+    "expected": {
+     "agua50": 6,
+     "tinto": 1,
+     "blanco": 1
+    },
+    "got": {
+     "agua50": 6,
+     "tinto": 1,
+     "blanco": 1
+    },
+    "exact": true,
+    "hit": 3,
+    "n_got": 3,
+    "n_exp": 3,
+    "nf_ok": true,
+    "ms": 0,
+    "usd": 0.0
+   },
+   {
+    "id": 49,
+    "message": "dos cajas de victoria y dos de alambra",
+    "tags": [
+     "asr"
+    ],
+    "expected": {
+     "vict33": 2,
+     "alham": 2
+    },
+    "got": {
+     "vict33": 2
+    },
+    "exact": false,
+    "hit": 1,
+    "n_got": 1,
+    "n_exp": 2,
+    "nf_ok": true,
+    "ms": 0,
+    "usd": 0.0
+   },
+   {
+    "id": 50,
+    "message": "una caja de coca, una de fanta y una de agua",
+    "tags": [
+     "simple"
+    ],
+    "expected": {
+     "coca33": 1,
+     "fanta": 1,
+     "agua50": 1
+    },
+    "got": {
+     "coca33": 1,
+     "fanta": 1,
+     "agua50": 1
+    },
+    "exact": true,
+    "hit": 3,
+    "n_got": 3,
+    "n_exp": 3,
+    "nf_ok": true,
+    "ms": 0,
+    "usd": 0.0
+   }
+  ]
+ }
+]

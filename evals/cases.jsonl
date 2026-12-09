@@ -1,0 +1,50 @@
+{"id": 1, "customer": "pepe", "pending": null, "message": "Buenas, mándame tres cajas de coca cola y dos de fanta", "expected": {"coca33": 3, "fanta": 2}, "not_found": false, "tags": ["simple"]}
+{"id": 2, "customer": "sol", "pending": null, "message": "dos kilos de café y cinco paquetes de servilletas", "expected": {"cafe": 2, "servi": 5}, "not_found": false, "tags": ["simple"]}
+{"id": 3, "customer": "mirador", "pending": null, "message": "Illo ponme cuatro barriles de cruz campo y treinta bolsas de hielo", "expected": {"cruz30": 4, "hielo": 30}, "not_found": false, "tags": ["asr", "slang"]}
+{"id": 4, "customer": "caleta", "pending": null, "message": "Lo de siempre", "expected": {"tinto": 2, "blanco": 2, "agua50": 3}, "not_found": false, "tags": ["usual"]}
+{"id": 5, "customer": "lola", "pending": null, "message": "lo de siempre pero sin la fanta", "expected": {"coca33": 3, "agua50": 2}, "not_found": false, "tags": ["usual", "edit"]}
+{"id": 6, "customer": "arcos", "pending": null, "message": "lo de siempre y una caja más de tónica", "expected": {"cruz30": 1, "tonica": 3, "hielo": 15}, "not_found": false, "tags": ["usual", "edit"]}
+{"id": 7, "customer": "pepe", "pending": null, "message": "Quiero un par de cajas de coca zero", "expected": {"coca0": 2}, "not_found": false, "tags": ["idiom"]}
+{"id": 8, "customer": "sol", "pending": null, "message": "media docena de kilos de cafe", "expected": {"cafe": 6}, "not_found": false, "tags": ["idiom"]}
+{"id": 9, "customer": "mirador", "pending": null, "message": "Oye, dos barriles de Cruzcampo y una caja de Red Bull", "expected": {"cruz30": 2}, "not_found": true, "tags": ["not_found"]}
+{"id": 10, "customer": "caleta", "pending": null, "message": "tres cajas de rioja y dos de verdejo", "expected": {"tinto": 3, "blanco": 2}, "not_found": false, "tags": ["simple"]}
+{"id": 11, "customer": "pepe", "pending": {"coca33": 3, "fanta": 2}, "message": "quítame la fanta", "expected": {"coca33": 3}, "not_found": false, "tags": ["pending", "edit"]}
+{"id": 12, "customer": "pepe", "pending": {"coca33": 3}, "message": "y añade diez bolsas de hielo", "expected": {"coca33": 3, "hielo": 10}, "not_found": false, "tags": ["pending", "edit"]}
+{"id": 13, "customer": "lola", "pending": {"coca33": 3, "fanta": 1, "agua50": 2}, "message": "mejor que sean cinco de coca", "expected": {"coca33": 5, "fanta": 1, "agua50": 2}, "not_found": false, "tags": ["pending", "edit"]}
+{"id": 14, "customer": "arcos", "pending": null, "message": "buenas tardes, mándame una caja de victoria", "expected": {"vict33": 1}, "not_found": false, "tags": ["simple"]}
+{"id": 15, "customer": "mirador", "pending": null, "message": "ponme alhambras, cuatro cajas", "expected": {"alham": 4}, "not_found": false, "tags": ["word_order"]}
+{"id": 16, "customer": "sol", "pending": null, "message": "Necesito servilletas", "expected": {"servi": 1}, "not_found": false, "tags": ["no_qty"]}
+{"id": 17, "customer": "caleta", "pending": null, "message": "doce packs de agua mineral para el finde", "expected": {"agua50": 12}, "not_found": false, "tags": ["simple"]}
+{"id": 18, "customer": "pepe", "pending": null, "message": "tres cocas, dos fantas y un pack de aguas", "expected": {"coca33": 3, "fanta": 2, "agua50": 1}, "not_found": false, "tags": ["simple"]}
+{"id": 19, "customer": "lola", "pending": null, "message": "Hola guapa! Que tal todo? Mándame dos cajas de cocacola porfa", "expected": {"coca33": 2}, "not_found": false, "tags": ["chitchat"]}
+{"id": 20, "customer": "arcos", "pending": null, "message": "veinte bolsas de hielo y diez cajas de tónicas", "expected": {"hielo": 20, "tonica": 10}, "not_found": false, "tags": ["simple"]}
+{"id": 21, "customer": "mirador", "pending": null, "message": "4 barriles cruzcampo 2 cajas tonica 40 hielo", "expected": {"cruz30": 4, "tonica": 2, "hielo": 40}, "not_found": false, "tags": ["telegraphic"]}
+{"id": 22, "customer": "caleta", "pending": null, "message": "una caja de vino blanco y otra de tinto", "expected": {"blanco": 1, "tinto": 1}, "not_found": false, "tags": ["idiom"]}
+{"id": 23, "customer": "sol", "pending": null, "message": "tres kilos de café en grano y una botella de leche", "expected": {"cafe": 3}, "not_found": true, "tags": ["not_found"]}
+{"id": 24, "customer": "pepe", "pending": null, "message": "lo de siempre", "expected": {"servi": 4, "coca33": 2, "hielo": 10}, "not_found": false, "tags": ["usual"]}
+{"id": 25, "customer": "lola", "pending": null, "message": "lo de siempre de coca y dos fantas", "expected": {"coca33": 3, "fanta": 2}, "not_found": false, "tags": ["usual"]}
+{"id": 26, "customer": "mirador", "pending": {"cruz30": 2, "hielo": 20, "tonica": 3}, "message": "al final no me mandes tónica", "expected": {"cruz30": 2, "hielo": 20}, "not_found": false, "tags": ["pending", "edit"]}
+{"id": 27, "customer": "mirador", "pending": {"cruz30": 2, "hielo": 20}, "message": "otro barril más", "expected": {"cruz30": 3, "hielo": 20}, "not_found": false, "tags": ["pending", "edit"]}
+{"id": 28, "customer": "arcos", "pending": null, "message": "cinco cajas de quintos", "expected": {"vict33": 5}, "not_found": false, "tags": ["slang"]}
+{"id": 29, "customer": "sol", "pending": null, "message": "dos kilos de café, no, mejor tres", "expected": {"cafe": 3}, "not_found": false, "tags": ["self_correction"]}
+{"id": 30, "customer": "caleta", "pending": null, "message": "ponme 2 de rueda, 2 de rioja y 6 de agua", "expected": {"blanco": 2, "tinto": 2, "agua50": 6}, "not_found": false, "tags": ["simple"]}
+{"id": 31, "customer": "pepe", "pending": null, "message": "Buenos días, para mañana quince bolsas de hielo, dos cajas de coca cola cero y una de fanta naranja", "expected": {"hielo": 15, "coca0": 2, "fanta": 1}, "not_found": false, "tags": ["asr"]}
+{"id": 32, "customer": "lola", "pending": null, "message": "mándame tres coca colas zero y dos normales", "expected": {"coca0": 3, "coca33": 2}, "not_found": false, "tags": ["ellipsis"]}
+{"id": 33, "customer": "arcos", "pending": null, "message": "un barril de cruzcampo, que el otro se ha acabado", "expected": {"cruz30": 1}, "not_found": false, "tags": ["chitchat"]}
+{"id": 34, "customer": "mirador", "pending": null, "message": "treinta bolsas de hielo, que hoy viene calor, y seis cajas de agua", "expected": {"hielo": 30, "agua50": 6}, "not_found": false, "tags": ["chitchat"]}
+{"id": 35, "customer": "sol", "pending": null, "message": "Tres paquetes de servilletas y dos kilos de café. Ah, y una caja de Coca-Cola", "expected": {"servi": 3, "cafe": 2, "coca33": 1}, "not_found": false, "tags": ["simple"]}
+{"id": 36, "customer": "caleta", "pending": null, "message": "una caja de champán y dos de rioja", "expected": {"tinto": 2}, "not_found": true, "tags": ["not_found"]}
+{"id": 37, "customer": "pepe", "pending": {"servi": 4, "coca33": 2, "hielo": 10}, "message": "perfecto pero que el hielo sean veinte", "expected": {"servi": 4, "coca33": 2, "hielo": 20}, "not_found": false, "tags": ["pending", "edit"]}
+{"id": 38, "customer": "lola", "pending": null, "message": "dos de agua y dos de coca", "expected": {"agua50": 2, "coca33": 2}, "not_found": false, "tags": ["simple"]}
+{"id": 39, "customer": "arcos", "pending": null, "message": "ocho cajas de alhambra y cuatro de victoria", "expected": {"alham": 8, "vict33": 4}, "not_found": false, "tags": ["simple"]}
+{"id": 40, "customer": "mirador", "pending": null, "message": "dos barriles de cruz campo y tres de mahou", "expected": {"cruz30": 2}, "not_found": true, "tags": ["not_found", "asr"]}
+{"id": 41, "customer": "sol", "pending": null, "message": "un kilo de café", "expected": {"cafe": 1}, "not_found": false, "tags": ["simple"]}
+{"id": 42, "customer": "caleta", "pending": null, "message": "cuatro packs de agua y tres cajas de tinto. Gracias", "expected": {"agua50": 4, "tinto": 3}, "not_found": false, "tags": ["simple"]}
+{"id": 43, "customer": "pepe", "pending": null, "message": "illo tráeme diez cocas y cinco fantas", "expected": {"coca33": 10, "fanta": 5}, "not_found": false, "tags": ["slang"]}
+{"id": 44, "customer": "lola", "pending": {"coca33": 3, "fanta": 1, "agua50": 2}, "message": "quita el agua y pon cuatro de fanta", "expected": {"coca33": 3, "fanta": 4}, "not_found": false, "tags": ["pending", "edit"]}
+{"id": 45, "customer": "arcos", "pending": null, "message": "lo de siempre pero dos barriles en vez de uno", "expected": {"cruz30": 2, "tonica": 2, "hielo": 15}, "not_found": false, "tags": ["usual", "edit"]}
+{"id": 46, "customer": "mirador", "pending": null, "message": "cuarenta bolsas de hielo", "expected": {"hielo": 40}, "not_found": false, "tags": ["simple"]}
+{"id": 47, "customer": "sol", "pending": null, "message": "Cinco de servilletas, tres de café y una caja de tónicas", "expected": {"servi": 5, "cafe": 3, "tonica": 1}, "not_found": false, "tags": ["simple"]}
+{"id": 48, "customer": "caleta", "pending": null, "message": "seis cajas de agua y una de rioja y otra de rueda", "expected": {"agua50": 6, "tinto": 1, "blanco": 1}, "not_found": false, "tags": ["idiom"]}
+{"id": 49, "customer": "pepe", "pending": null, "message": "dos cajas de victoria y dos de alambra", "expected": {"vict33": 2, "alham": 2}, "not_found": false, "tags": ["asr"]}
+{"id": 50, "customer": "lola", "pending": null, "message": "una caja de coca, una de fanta y una de agua", "expected": {"coca33": 1, "fanta": 1, "agua50": 1}, "not_found": false, "tags": ["simple"]}

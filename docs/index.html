@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pedidos por voz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work software for a drinks distributor: calm, clear, familiar
+   IDEA the distributor's back office built like WhatsApp Web: conversations, the chat, and the order it produced side by side
+   PICTURE the three panes working together: bar list, live chat, order with stock going down
+   COLOUR white panes, bottle green sidebar and buttons, coral only for alerts
+   TYPE Barlow Condensed for titles + Barlow for everything else
+   LAYOUT laptop: green sidebar, then list | chat | order filling the screen; phone: top menu, list, then chat and order */
+:root{color-scheme:light dark;--bg:light-dark(#f2f5f3,#0b120f);--card:light-dark(#ffffff,#15201b);--ink:light-dark(#13201a,#e6eee8);--mut:light-dark(#56665e,#9db0a6);--band:light-dark(#0b3d30,#0c2e24);--g2:light-dark(#1d7556,#46bd8f);--soft:light-dark(#e3f1e8,#1b3329);--line:light-dark(#dbe2dd,#26342d);--chat:light-dark(#ebf0ea,#0f1814);--bout:light-dark(#d2f0db,#1c4232);--coral:light-dark(#c9381f,#ff7a5c);--csoft:light-dark(#fde8e3,#3a1d16)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;letter-spacing:-.01em;line-height:1.1;margin:0}
+.shell{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100%}
+.side{background:var(--band);color:#fff;position:sticky;top:0;height:100vh;overflow-y:auto;padding:16px 10px;display:flex;flex-direction:column;gap:2px}
+.logo{display:flex;gap:10px;align-items:center;padding:2px 8px 14px}
+.logo i{width:36px;height:36px;border-radius:10px;background:#46bd8f;color:#0b3d30;display:grid;place-items:center;font:700 20px "Barlow Condensed",sans-serif;font-style:normal;flex:none}
+.logo b{display:block;font-size:15px;line-height:1.2}
+.logo span{font-size:13px;color:#a8cdbb}
+.nav{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-radius:10px;background:transparent;color:#cfe6da;min-height:44px;padding:6px 12px;font:500 16px Barlow,sans-serif;cursor:pointer}
+.nav:hover{background:rgb(255 255 255/.07);color:#fff}
+.nav[aria-current=page]{background:rgb(255 255 255/.14);color:#fff;font-weight:600}
+.nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.nav .lbl{flex:1}
+.badge{background:#ff7a5c;color:#1b0b06;border-radius:10px;font-size:12px;font-weight:700;padding:1px 7px}
+.sidefoot{margin-top:auto;padding:14px 8px 2px;font-size:13px;color:#a8cdbb}
+.main{padding:16px max(2.4vw,16px)}
+.view:not(#v-whatsapp){padding-bottom:84px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.head h1{font-size:30px}
+.head p{margin:2px 0 0;color:var(--mut);font-size:15px}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;border-radius:20px;padding:6px 12px;background:var(--soft);color:var(--g2);white-space:nowrap}
+.pill.bad{background:var(--csoft);color:var(--coral)}
+.pill i{width:8px;height:8px;border-radius:50%;background:currentColor}
+.view[hidden]{display:none}
+.mtabs{display:none}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:16px}
+.kpis div{padding:12px 16px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 -1px -1px 0}
+.kpis b{display:block;font:700 clamp(24px,2.4vw,30px)/1.05 "Barlow Condensed",sans-serif;white-space:nowrap}
+.kpis span{font-size:13px;color:var(--mut)}
+/* three panes */
+.wa{display:grid;grid-template-columns:minmax(0,290px) minmax(0,1fr) minmax(0,370px);height:max(420px,calc(100svh - var(--watop,96px) - 16px));background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.pane{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line)}
+.pane:last-child{border-right:0}
+.ptitle{padding:12px 14px;border-bottom:1px solid var(--line);font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:60px}
+.ptitle small{display:block;font-weight:500;color:var(--mut);font-size:13px}
+.convs{overflow-y:auto;flex:1}
+.simrow{padding:10px 12px;border-top:1px solid var(--line)}
+.simrow button{width:100%}
+.search{padding:8px 12px;border-bottom:1px solid var(--line)}
+.search input{width:100%;min-height:38px;border-radius:19px;padding:0 14px}
+.cv b .badge{margin-left:auto}
+.cv{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;padding:10px 14px;min-height:64px;font-weight:400}
+.cv:hover{background:var(--bg)}
+.cv[aria-current=true]{background:var(--soft)}
+.cv .tx{flex:1;min-width:0}
+.cv b{display:flex;justify-content:space-between;gap:6px;font-size:15px}
+.cv b time{font-size:12px;font-weight:500;color:var(--mut)}
+.cv span{display:block;font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cv em{font-style:normal;font-size:12px;font-weight:600;color:var(--coral)}
+.cv em.ok{color:var(--g2)}
+.av{width:40px;height:40px;border-radius:50%;background:var(--g2);color:#fff;display:grid;place-items:center;font-weight:700;flex:none;font-size:15px}
+.chatp{background:var(--chat)}
+.chatp .ptitle{background:var(--card);justify-content:flex-start}
+.ptitle .back{display:none}
+.msgs{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:78%;padding:8px 11px 5px;border-radius:12px;background:var(--card);font-size:15px;white-space:pre-line;box-shadow:0 1px 0 rgb(0 0 0/.07)}
+.m.d{align-self:flex-end;background:var(--bout)}
+.m time{display:block;text-align:right;font-size:12px;color:var(--mut)}
+.vn{display:flex;align-items:center;gap:8px;min-width:210px}
+.play{width:40px;min-height:40px;height:40px;padding:0;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--g2);border-color:var(--g2);color:#fff}
+.play svg{width:18px;height:18px;fill:currentColor}
+.wave{flex:1;height:22px;width:100%;fill:var(--g2)}
+.vn span{font-size:13px;color:var(--mut)}
+.tr{font-size:13px;color:var(--mut);border-top:1px dashed var(--line);margin-top:6px;padding-top:4px}
+.hint{align-self:center;text-align:center;font-size:14px;color:var(--mut);background:var(--card);border-radius:10px;padding:8px 12px;max-width:94%}
+.typing{align-self:flex-end;font-size:14px;color:var(--mut)}
+.qr{display:flex;gap:6px;flex-wrap:wrap;align-self:flex-end}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:8px 12px;border-top:1px solid var(--line);background:var(--card);align-items:center}
+.chips{scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;font-weight:500;font-size:14px;min-height:36px}
+.chips b{flex:none;font-size:13px;color:var(--mut);font-weight:600}
+.comp{display:flex;gap:8px;padding:10px 12px;background:var(--card);border-top:1px solid var(--line);margin:0}
+.comp input{flex:1;border-radius:22px;padding:0 14px}
+.review{font-size:13px;color:var(--coral);padding:6px 14px 0;background:var(--card)}
+.review[hidden]{display:none}
+.orderp{overflow-y:auto}
+.ob{padding:14px}
+.ob h3{font-size:17px;margin:14px 0 6px}
+.ob h3:first-child{margin-top:0}
+button{font:600 15px Barlow,sans-serif;min-height:44px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;cursor:pointer}
+button:hover{border-color:var(--g2)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--g2);outline-offset:2px}
+.pri{background:var(--g2);border-color:var(--g2);color:#fff}
+.bad{color:var(--coral)}
+.sm{min-height:36px;font-size:14px;padding:0 12px;border-radius:18px}
+input,select.f{font:16px Barlow,sans-serif;min-height:44px;border-radius:10px;border:1px solid var(--line);padding:0 10px;background:var(--bg);color:var(--ink)}
+.ic{width:44px;padding:0;display:grid;place-items:center;flex:none}
+.ic svg{width:20px;height:20px;fill:currentColor}
+.ic.on{background:var(--coral);border-color:var(--coral);color:#fff}
+.heard{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:14px}
+.heard small{display:block;font-size:12px;color:var(--mut);font-weight:600}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:13px;color:var(--mut);font-weight:500}
+.ob table{font-size:14px}
+.ob td,.ob th{padding:6px 4px}
+.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.said{color:var(--mut);font-style:italic}
+.swap{display:block;font-size:12px;color:var(--coral);font-style:normal}
+.down{color:var(--coral);font-weight:600}
+.up{color:var(--g2);font-weight:600}
+.notes{margin:8px 0 0;padding:0;list-style:none;font-size:14px}
+.notes li{background:var(--csoft);color:var(--coral);border-radius:8px;padding:6px 10px;margin-top:6px}
+.eng{font-size:13px;color:var(--mut);margin-top:10px}
+.totrow{display:flex;justify-content:space-between;font-weight:700;padding:8px 4px 0}
+.empty{color:var(--mut);font-size:15px;padding:24px 8px;text-align:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card+.card{margin-top:14px}
+.card h2{font-size:22px;margin-bottom:8px}
+.card h3{font-size:18px;margin:4px 0 6px}
+.card>p,.help{margin:0 0 12px;color:var(--mut);font-size:15px}
+.hl{outline:3px solid var(--coral);outline-offset:-3px}
+.routes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20em),1fr));gap:16px;align-items:start}
+.route h3{display:flex;justify-content:space-between;gap:8px;font-size:20px}
+.route h3 span{font-family:Barlow,sans-serif;font-size:13px;font-weight:500;color:var(--mut)}
+.ord{border-top:1px solid var(--line);padding:10px 0 8px}
+.ord .hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:600}
+.ord .sub{font-size:13px;color:var(--mut)}
+.ord ul{margin:4px 0 0;padding:0;list-style:none;font-size:14px}
+.ord .tot{font-size:14px;font-weight:600;text-align:right;white-space:nowrap}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.erow{display:flex;gap:6px;align-items:center;margin-top:6px;font-size:14px}
+.erow input{width:4.5em;min-height:36px}
+.erow span{flex:1}
+.erow select{flex:1;min-height:36px;width:100%}
+.none{font-size:14px;color:var(--mut);border-top:1px solid var(--line);padding-top:10px}
+.chip{font-size:12px;font-weight:600;border-radius:10px;padding:2px 8px;white-space:nowrap;color:#fff;background:var(--g2)}
+.chip.wait{background:var(--coral)}
+.chip.no{background:var(--line);color:var(--mut)}
+.new{animation:flash 1.4s ease}
+@keyframes flash{from{background:color-mix(in srgb,var(--g2) 28%,transparent)}to{background:transparent}}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px 12px;padding:12px 0;border-top:1px solid var(--line)}
+.list b{display:block}
+.list .bad{font-size:14px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,24em),1fr));gap:16px;align-items:start}
+.grid2>.card+.card{margin-top:0}
+.load label{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);cursor:pointer}
+.load input{width:22px;height:22px;min-height:0;accent-color:var(--g2)}
+.load label span{flex:1}
+.load .done span{text-decoration:line-through;color:var(--mut)}
+.stop{padding:10px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:4px 10px}
+.stop i{font-style:normal;font:700 22px/1 "Barlow Condensed",sans-serif;color:var(--g2)}
+.stop ul{margin:0;padding:0;list-style:none;font-size:14px;color:var(--mut);grid-column:2}
+.bars .row{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;font-size:14px}
+.bars .bar{height:14px;background:var(--g2);border-radius:3px;min-width:2px}
+.cat input{width:100%;min-height:40px}
+.cat .n4{width:5.5em}
+.cat table{min-width:1000px}
+.cat td:first-child input{min-width:14em}
+.form{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-top:14px}
+.form label{display:flex;flex-direction:column;font-size:13px;color:var(--mut);gap:2px;flex:1 1 10em}
+.steps{margin:0;padding-left:1.2em}
+.copyta{width:100%;min-height:240px;margin:0 0 12px;font:14px/1.45 ui-monospace,Consolas,monospace;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);color:var(--ink);resize:vertical}
+.roi label{display:grid;grid-template-columns:minmax(0,1fr) 7.5em;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.roi input{width:100%;text-align:right}
+.big{font:700 clamp(30px,4vw,44px)/1.05 "Barlow Condensed",sans-serif;color:var(--g2);margin:14px 0 4px}
+.big.bad{color:var(--coral)}
+.roiout .kpis{margin:0;grid-template-columns:repeat(2,minmax(0,1fr))}
+.steps li{margin:6px 0}
+.ok{color:var(--g2);font-weight:600}
+.modal{position:fixed;inset:0;background:rgb(0 0 0/.45);display:grid;place-items:center;padding:16px;z-index:20}
+.modal[hidden]{display:none}
+.sheet{background:var(--card);color:var(--ink);border-radius:14px;max-width:660px;width:100%;max-height:calc(100% - 16px);overflow:auto;padding:20px}
+.sheet h2{font-size:28px}
+.sheet .meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:4px 16px;font-size:14px;margin:10px 0 14px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 10px 10px 16px;display:flex;gap:12px;align-items:center;max-width:calc(100% - 32px);z-index:30;box-shadow:0 8px 24px rgb(0 0 0/.25)}
+.toast[hidden]{display:none}
+.toast button{background:transparent;color:var(--bg);border-color:currentColor}
+.tour{position:fixed;right:20px;bottom:20px;width:min(440px,calc(100% - 32px));background:var(--band);color:#fff;border-radius:14px;padding:14px 16px;z-index:25;box-shadow:0 10px 30px rgb(0 0 0/.3)}
+.tour[hidden]{display:none}
+.tour:not([hidden]) ~ .toast{bottom:auto;top:20px}
+.tour small{color:#a8cdbb;font-weight:600}
+.tour p{margin:4px 0 10px;font-size:16px}
+.tour .acts button{background:transparent;color:#fff;border-color:rgb(255 255 255/.4)}
+.tour .acts .pri{background:#46bd8f;border-color:#46bd8f;color:#0b3d30}
+@media(max-width:1250px) and (min-width:901px){.shell{grid-template-columns:68px minmax(0,1fr)}.side{padding:14px 8px}.logo{padding:2px 0 14px;justify-content:center}.logo>div,.nav .lbl,.sidefoot{display:none}.nav{justify-content:center;padding:6px;position:relative}.nav .badge{position:absolute;top:2px;right:2px;padding:0 5px;font-size:11px}.wa{grid-template-columns:minmax(0,230px) minmax(0,1fr) minmax(0,330px)}}
+@media(max-width:900px){.wa{grid-template-columns:minmax(0,1fr) minmax(0,320px)}.wa.t-list{grid-template-columns:minmax(0,1fr)}.wa.t-list .chatp,.wa.t-list .orderp{display:none}.wa:not(.t-list) .listp{display:none}#vd{display:none}.head{margin-bottom:10px}.head h1{font-size:24px}.ptitle .back{display:grid}.shell{grid-template-columns:minmax(0,1fr)}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;overflow:visible;padding:8px 10px;gap:4px}.logo{display:none}.nav{width:auto;flex:none;min-height:36px;padding:4px 12px;font-size:14px}.nav svg{display:none}.sidefoot{display:none}}
+@media(max-width:760px){.wa,.wa:not(.t-list){grid-template-columns:minmax(0,1fr)}.mtabs{display:flex;gap:6px;margin-bottom:10px}.mtabs button{flex:1 1 0;min-height:40px;font-size:14px;padding:0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mtabs [aria-pressed=true]{background:var(--g2);border-color:var(--g2);color:#fff}.wa.t-chat .orderp,.wa.t-order .chatp{display:none}.ptitle .back{display:none}.wa .chatp{border-right:0}.m{max-width:88%}}
+@media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis div:last-child:nth-child(odd){grid-column:1 / -1}table{font-size:13px}td,th{padding:6px 4px}.main{padding-top:12px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mut)}.bars .row{grid-template-columns:minmax(0,8em) minmax(0,1fr) auto}.tour{right:16px;left:16px;width:auto}.toast{left:12px;right:12px;transform:none;max-width:none}.roi label{grid-template-columns:minmax(0,1fr) 6em}}
+@media(prefers-reduced-motion:reduce){.new{animation:none}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="side" aria-label="Menú">
+<div class="logo"><i id="logoI">D</i><div><b id="dname">Distribuciones Costa del Sol</b><span>Pedidos por voz</span></div></div>
+<div id="navs" style="display:contents"></div>
+<div class="sidefoot">Demo con datos de ejemplo. La distribuidora, los bares, los precios y el stock son inventados.</div>
+</aside>
+<main class="main">
+<div class="head">
+<div><h1 id="vt">WhatsApp</h1><p id="vd"></p></div>
+<div class="tools"><span class="pill" id="aiPill"><i></i><span>IA lista</span></span><button type="button" class="pri" id="tourBtn">Ver demo guiada</button></div>
+</div>
+
+<section class="view" id="v-whatsapp">
+<div class="mtabs" id="mtabs"></div>
+<div class="wa" id="wa">
+<div class="pane listp" id="listPane">
+<div class="ptitle"><div>Conversaciones<small>Bares que escriben a tu WhatsApp</small></div></div>
+<div class="search"><input id="cq" type="search" placeholder="Buscar bar o zona" aria-label="Buscar bar o zona" autocomplete="off"></div>
+<div class="convs" id="convs"></div>
+<div class="simrow"><button type="button" class="sm" id="simBtn">Simular que escribe un bar</button></div>
+</div>
+<div class="pane chatp" id="chatPane">
+<div class="ptitle"><button type="button" class="ic back" id="back" aria-label="Volver a las conversaciones"><svg viewBox="0 0 24 24"><path d="M15.4 5.4 14 4l-8 8 8 8 1.4-1.4L8.8 12z"/></svg></button><div class="av" id="av">BP</div><div style="flex:1"><span id="chatName">Bar Pepe</span><small id="chatSub"></small></div></div>
+<div class="msgs" id="msgs" aria-live="polite"></div>
+<div class="chips" id="chips" aria-label="Audios de ejemplo"></div>
+<div class="review" id="review" hidden>Revisa lo que ha oído el micro. Corrige si hace falta y pulsa enviar.</div>
+<form class="comp" id="comp">
+<button type="button" class="ic" id="mic" aria-label="Grabar un audio"><svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V22h2v-3.1a7 7 0 0 0 6-6.9h-2Z"/></svg></button>
+<input id="txt" autocomplete="off" placeholder="Escribe como lo diría el bar" aria-label="Mensaje del bar">
+<button class="ic pri" aria-label="Enviar"><svg viewBox="0 0 24 24"><path d="M3 20.5 21 12 3 3.5v6.6l12 1.9-12 1.9z"/></svg></button>
+</form>
+</div>
+<div class="pane orderp" id="orderPane">
+<div class="ptitle"><div>Pedido de este bar<small>Lo que ha entendido la IA</small></div><span id="ostate"></span></div>
+<div class="ob" id="ob"></div>
+</div>
+</div>
+</section>
+
+<section class="view" id="v-pedidos" hidden>
+<div class="kpis" id="stats"></div>
+<div class="acts" style="margin:0 0 16px"><button type="button" id="csvBtn">Descargar pedidos para Excel</button><button type="button" id="tsvBtn">Copiar pedidos para pegar en Excel</button></div>
+<div class="routes" id="routes"></div>
+</section>
+
+<section class="view" id="v-carga" hidden><div id="carga"></div></section>
+
+<section class="view" id="v-dormidos" hidden>
+<div class="card"><h2>Bares que han dejado de pedir</h2>
+<p>Comparamos cada bar con su ritmo de siempre. Si un día no pide, le llega su pedido habitual por WhatsApp para confirmarlo con un toque.</p>
+<ul class="list" id="sleep"></ul></div>
+</section>
+
+<section class="view" id="v-stock" hidden>
+<div class="card cat"><h2>Productos y stock</h2>
+<p>El stock baja solo cada vez que un bar confirma un pedido, y vuelve si se anula. La IA reconoce cada producto por su nombre y por como lo llaman los bares. Precios, IVA y stock son de ejemplo.</p>
+<div class="scroll" id="catalog"></div>
+<form class="form" id="addProd">
+<label>Producto nuevo<input id="np-n" required placeholder="Aquarius limón 33 cl"></label>
+<label>Formato<input id="np-u" required placeholder="caja 24"></label>
+<label style="flex:0 1 7em">Precio €<input id="np-p" type="number" step="0.01" min="0" required></label>
+<label style="flex:0 1 6em">Stock<input id="np-s" type="number" min="0" step="1" value="20"></label>
+<label>Cómo lo llaman<input id="np-a" placeholder="aquarius, aquas"></label>
+<button class="pri">Añadir producto</button>
+</form>
+</div>
+<div class="grid2" style="margin-top:14px">
+<div class="card"><h2>Pedido al proveedor</h2><p>Lo que está por debajo del mínimo, con la cantidad que conviene pedir para tener el doble del mínimo.</p><div class="scroll" id="reorder"></div></div>
+<div class="card"><h2>Entrada de mercancía</h2><p>Cuando llega un camión del proveedor, súmalo aquí.</p>
+<form class="form" id="inForm" style="margin-top:0"><label>Producto<select class="f" id="in-p"></select></label><label style="flex:0 1 7em">Cantidad<input id="in-q" type="number" min="1" step="1" value="10" required></label><button class="pri">Sumar al stock</button></form>
+</div>
+</div>
+<div class="card" style="margin-top:14px"><h2>Movimientos de stock</h2><div class="scroll" id="moves"></div></div>
+</section>
+
+<section class="view" id="v-clientes" hidden>
+<div class="card"><h2>Bares y restaurantes</h2>
+<p>Cada bar va en el camión que reparte por su zona. Son los repartos que la distribuidora ya hace cada día: aquí solo se elige qué camión le lleva el pedido. El pedido de siempre lo aprende el sistema solo, del último pedido confirmado.</p>
+<div class="scroll" id="clients"></div>
+<form class="form" id="addBar">
+<label>Nombre del bar<input id="nb-n" required placeholder="Bar El Puerto"></label>
+<label>Zona<input id="nb-z" required placeholder="Huelin"></label>
+<label>Camión de reparto<select class="f" id="nb-r"></select></label>
+<button class="pri">Añadir cliente</button>
+</form>
+</div>
+</section>
+
+<section class="view" id="v-resumen" hidden><div id="resumen"></div></section>
+
+<section class="view" id="v-ahorro" hidden>
+<div class="grid2">
+<div class="card"><h2>Sus números</h2><p>Rellénalo con el dueño durante la visita. Todo se recalcula al momento.</p><div class="roi" id="roiForm"></div></div>
+<div class="card" id="roiCard"><h2>Lo que gana cada mes</h2><div id="roiOut"></div></div>
+</div>
+</section>
+
+<section class="view" id="v-ajustes" hidden>
+<div class="grid2">
+<div class="card"><h2>Personalizar para la visita</h2>
+<p>Escribe el nombre de la distribuidora que vas a visitar. Sale en el menú, en el chat, en los albaranes y en la hoja de carga.</p>
+<form class="form" id="nameForm"><label>Nombre de la distribuidora<input id="dn" required></label><button class="pri">Guardar</button></form>
+<h2 style="margin-top:22px">Estado</h2>
+<ul class="list" id="status"></ul>
+<div class="acts" style="margin-top:14px"><button type="button" class="bad" id="reset">Volver a los datos de ejemplo</button></div>
+</div>
+<div class="card"><h2>Cómo enseñarla en una visita</h2>
+<ol class="steps">
+<li>Pon el nombre de su distribuidora aquí al lado.</li>
+<li>En Stock, mete 3 o 4 productos suyos con el nombre que usan los bares.</li>
+<li>Pulsa "Ver demo guiada" arriba a la derecha. Te lleva paso a paso.</li>
+<li>Después, deja que el dueño grabe un pedido con el micro, como si fuera un bar.</li>
+<li>Enséñale cómo baja el stock y los bares que hoy pierde sin enterarse, en Recuperar bares.</li>
+<li>Cierra en "Cuánto ahorra" rellenando sus números con él.</li>
+</ol>
+<p class="eng">Los cambios se guardan en este navegador. "Volver a los datos de ejemplo" lo deja todo como al principio.</p>
+</div>
+</div>
+</section>
+</main>
+</div>
+
+<div class="modal" id="modal" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mt" id="sheet"></div></div>
+<div class="tour" id="tour" hidden role="dialog" aria-label="Demo guiada"><small id="tourN"></small><p id="tourT"></p><div class="acts"><button type="button" class="pri" id="tourNext">Siguiente</button><button type="button" id="tourEnd">Salir</button></div></div>
+<div class="toast" id="toast" hidden role="status"><span id="tmsg"></span><button type="button" class="sm" id="tundo">Deshacer</button><button type="button" class="sm" id="tclose" aria-label="Cerrar">×</button></div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur = n => (+n || 0).toLocaleString('es-ES', {style:'currency', currency:'EUR'});
+const hm = () => { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const tomorrow = () => { const d = new Date(); d.setDate(d.getDate() + 1); return d.toLocaleDateString('es-ES', {weekday:'long', day:'numeric', month:'long'}); };
+const ROUTES = ['Camión 1 · Centro y Malagueta', 'Camión 2 · El Palo y Pedregalejo', 'Camión 3 · Teatinos y Ctra. de Cádiz'];
+const ICON = {
+  whatsapp:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/>',
+  pedidos:'<path d="M9 5h10M9 12h10M9 19h10M4 5h.01M4 12h.01M4 19h.01"/>',
+  carga:'<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
+  dormidos:'<path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/>',
+  stock:'<path d="M4 7l8-4 8 4-8 4-8-4Z"/><path d="M4 7v10l8 4 8-4V7"/>',
+  clientes:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/>',
+  resumen:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  ahorro:'<path d="M17 6.5A6.5 6.5 0 1 0 17 17.5M4 10h9M4 14h9"/>',
+  ajustes:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>'
+};
+const VIEWS = [
+  ['whatsapp', 'WhatsApp', 'Los bares piden por WhatsApp. La IA convierte cada mensaje en un pedido.'],
+  ['pedidos', 'Pedidos de mañana', 'Todos los pedidos, ordenados por el camión que los reparte.'],
+  ['carga', 'Hoja de carga', 'Qué sube a cada camión mañana y en qué orden se reparte.'],
+  ['dormidos', 'Recuperar bares', 'Clientes que han dejado de pedir en su día habitual.'],
+  ['stock', 'Stock', 'Productos, precios y stock, que se descuenta solo con cada pedido.'],
+  ['clientes', 'Clientes', 'Bares y restaurantes, su camión de reparto y su pedido de siempre.'],
+  ['resumen', 'Resumen', 'Lo vendido para mañana, por producto, por camión y por cliente.'],
+  ['ahorro', 'Cuánto ahorra', 'Con los números del dueño: lo que gana la distribuidora cada mes.'],
+  ['ajustes', 'Ajustes', 'Personaliza la demo para la distribuidora que visitas.']
+];
+const KEY = 'pedidos-voz-demo-v5';
+const SAMPLES = [
+  {l:'Pedido normal', t:'Oye, ¿qué pasa? Mándame pa mañana tres cajas de coca, dos barriles de Cruzcampo y lo de siempre de servilletas.'},
+  {l:'Sin stock', t:'Ponme cuatro cajas de Victoria y un par de bolsas de hielo, que el finde viene gente.'},
+  {l:'Lo de siempre', t:'Lo de siempre, illo, y añádeme una caja de Rioja.'},
+  {l:'Variado', t:'Necesito dos cajas de tónica, una de Fanta y cinco packs de agua.'},
+  {l:'Cambiar pedido', t:'Illo, quítame la Fanta y ponme dos cajas de coca.'}
+];
+
+const INCOMING = [
+  'Buenas, para mañana cinco cajas de coca y dos de Fanta, porfa.',
+  'Illo, ponme un barril de Cruzcampo y diez bolsas de hielo.',
+  'Hola, mándame tres kilos de café y cuatro paquetes de servilletas.',
+  'Para mañana dos cajas de Alhambra y tres de tónica, gracias.',
+  'Lo de siempre y una caja de Rueda.',
+  'Necesito seis packs de agua y una caja de Rioja.'
+];
+const ROI = [
+  ['ped', 'Pedidos al día que llegan por WhatsApp o teléfono', 40, 1],
+  ['min', 'Minutos que tarda la oficina en pasar cada pedido', 4, 0.5],
+  ['hora', 'Coste por hora de la persona de oficina (€)', 15, 0.5],
+  ['dias', 'Días de reparto al mes', 24, 1],
+  ['bares', 'Bares dormidos que recupera al mes', 2, 1],
+  ['compra', 'Compra media al mes de un bar (€)', 600, 10],
+  ['margen', 'Margen bruto de la distribuidora (%)', 20, 1],
+  ['cuota', 'Cuota mensual del servicio (€)', 199, 1]
+];
+const CHIT = /\b(hola|buenas|buenos dias|buenas tardes|que tal|gracias|vale|ok|perfecto|genial)\b/;
+function defaults() {
+  const orders = [
+    {id:'P-0001', bar:'caleta', t:'08:12', st:'ok', lines:[{id:'tinto',q:2},{id:'blanco',q:2},{id:'agua50',q:3}]},
+    {id:'P-0002', bar:'sol', t:'08:40', st:'ok', lines:[{id:'cafe',q:3},{id:'servi',q:3}]},
+    {id:'P-0003', bar:'mirador', t:'09:05', st:'ok', lines:[{id:'cruz30',q:2},{id:'hielo',q:20},{id:'tonica',q:3}]}
+  ];
+  orders.forEach(o => { o.ded = o.lines.map(l => ({...l})); });
+  return {
+    name:'Distribuciones Costa del Sol', seq:3, parsed:1, loaded:{}, unread:{}, roi:Object.fromEntries(ROI.map(x => [x[0], x[2]])),
+    cat:[
+      {id:'coca33', min:15, n:'Coca-Cola lata 33 cl', u:'caja 24', p:14.90, iva:21, s:40, a:['coca cola','cocacola','coca','cocas']},
+      {id:'coca0', min:6, n:'Coca-Cola Zero lata 33 cl', u:'caja 24', p:14.90, iva:21, s:12, a:['coca zero','coca cola zero','cocas zero'], alt:'coca33'},
+      {id:'fanta', min:8, n:'Fanta naranja lata 33 cl', u:'caja 24', p:13.50, iva:21, s:18, a:['fanta naranja','fanta','fantas']},
+      {id:'agua50', min:20, n:'Agua mineral 50 cl', u:'pack 24', p:5.20, iva:10, s:57, a:['botellines de agua','agua','aguas']},
+      {id:'cruz30', min:4, n:'Cruzcampo barril 30 L', u:'barril', p:78.00, iva:21, s:7, a:['cruzcampo','cruz campo','cruzcampos']},
+      {id:'vict33', min:10, n:'Victoria botellín 33 cl', u:'caja 24', p:19.80, iva:21, s:0, a:['victoria','victorias','quintos'], alt:'alham'},
+      {id:'alham', min:8, n:'Alhambra Especial 33 cl', u:'caja 24', p:21.40, iva:21, s:15, a:['alhambra','alhambras']},
+      {id:'tinto', min:4, n:'Vino tinto Rioja crianza', u:'caja 6', p:39.00, iva:21, s:8, a:['vino tinto','rioja','tinto']},
+      {id:'blanco', min:4, n:'Vino blanco Rueda verdejo', u:'caja 6', p:33.00, iva:21, s:6, a:['vino blanco','rueda','verdejo']},
+      {id:'tonica', min:20, n:'Tónica 20 cl', u:'caja 24', p:16.80, iva:21, s:17, a:['tonica','tonicas']},
+      {id:'hielo', min:60, n:'Hielo en cubitos 2 kg', u:'bolsa', p:1.60, iva:10, s:180, a:['bolsas de hielo','hielo']},
+      {id:'cafe', min:8, n:'Café en grano 1 kg', u:'kilo', p:17.50, iva:10, s:22, a:['cafe en grano','cafe']},
+      {id:'servi', min:20, n:'Servilletas 30x30', u:'paquete 100', p:2.10, iva:21, s:87, a:['servilletas','servilleta']}
+    ],
+    mov:[
+      ...orders.slice().reverse().flatMap(o => o.lines.map(l => ({t:o.t, id:l.id, d:-l.q, why:'Pedido ' + o.id}))),
+      {t:'07:30', id:'hielo', d:100, why:'Entrada de mercancía'}
+    ],
+    bars:[
+      {id:'pepe', n:'Bar Pepe', z:'El Palo', r:1, h:[{id:'servi',q:4},{id:'coca33',q:2},{id:'hielo',q:10}]},
+      {id:'caleta', n:'Restaurante La Caleta', z:'Pedregalejo', r:1, h:[{id:'tinto',q:2},{id:'blanco',q:2},{id:'agua50',q:3}]},
+      {id:'sol', n:'Cafetería Sol', z:'Centro', r:0, h:[{id:'cafe',q:3},{id:'servi',q:3}]},
+      {id:'mirador', n:'Chiringuito El Mirador', z:'Malagueta', r:0, h:[{id:'cruz30',q:2},{id:'hielo',q:20},{id:'tonica',q:3}]},
+      {id:'arcos', n:'Taberna Los Arcos', z:'Teatinos', r:2, h:[{id:'cruz30',q:1},{id:'tonica',q:2},{id:'hielo',q:15}], sleep:'Pide cada martes. Lleva 15 días sin pedir.'},
+      {id:'lola', n:'Bar La Lola', z:'Carretera de Cádiz', r:2, h:[{id:'coca33',q:3},{id:'fanta',q:1},{id:'agua50',q:2}], sleep:'Pedía 3 veces por semana. Esta semana, ninguna.'}
+    ],
+    chats:{
+      caleta:[
+        {who:'bar', voice:true, sample:true, t:'08:11', text:'Buenas, para mañana dos cajas de Rioja, dos de Rueda y tres packs de agua.'},
+        {who:'d', t:'08:11', text:'Restaurante La Caleta, te preparo para mañana:\n• 2 × Vino tinto Rioja crianza (caja 6)\n• 2 × Vino blanco Rueda verdejo (caja 6)\n• 3 × Agua mineral 50 cl (pack 24)\nTotal: 159,60 € + IVA\n¿Lo confirmo?'},
+        {who:'bar', t:'08:12', text:'Sí, confirma'},
+        {who:'d', t:'08:12', text:'Hecho. Pedido P-0001. Sale mañana en el Camión 2 · El Palo y Pedregalejo. Gracias.'}],
+      sol:[
+        {who:'bar', t:'08:39', text:'Buenos días, 3 kilos de café y 3 de servilletas para mañana porfa'},
+        {who:'d', t:'08:39', text:'Cafetería Sol, te preparo para mañana:\n• 3 × Café en grano 1 kg (kilo)\n• 3 × Servilletas 30x30 (paquete 100)\nTotal: 58,80 € + IVA\n¿Lo confirmo?'},
+        {who:'bar', t:'08:40', text:'Vale'},
+        {who:'d', t:'08:40', text:'Hecho. Pedido P-0002. Sale mañana en el Camión 1 · Centro y Malagueta. Gracias.'}],
+      mirador:[
+        {who:'bar', voice:true, sample:true, t:'09:04', text:'Illo, dos barriles de Cruzcampo, veinte bolsas de hielo y tres cajas de tónica, que hoy viene calor.'},
+        {who:'d', t:'09:04', text:'Chiringuito El Mirador, te preparo para mañana:\n• 2 × Cruzcampo barril 30 L (barril)\n• 20 × Hielo en cubitos 2 kg (bolsa)\n• 3 × Tónica 20 cl (caja 24)\nTotal: 238,40 € + IVA\n¿Lo confirmo?'},
+        {who:'bar', t:'09:05', text:'Sí, confirma'},
+        {who:'d', t:'09:05', text:'Hecho. Pedido P-0003. Sale mañana en el Camión 1 · Centro y Malagueta. Gracias.'}]
+    },
+    orders,
+    ai:{
+      caleta:{heard:'Buenas, para mañana dos cajas de Rioja, dos de Rueda y tres packs de agua.', eng:'Ejemplo de esta mañana.', notes:[], info:[{id:'tinto', q:2, f:'dos cajas de Rioja'}, {id:'blanco', q:2, f:'dos de Rueda'}, {id:'agua50', q:3, f:'tres packs de agua'}]},
+      mirador:{heard:'Illo, dos barriles de Cruzcampo, veinte bolsas de hielo y tres cajas de tónica, que hoy viene calor.', eng:'Ejemplo de esta mañana.', notes:[], info:[{id:'cruz30', q:2, f:'dos barriles de Cruzcampo'}, {id:'hielo', q:20, f:'veinte bolsas de hielo'}, {id:'tonica', q:3, f:'tres cajas de tónica'}]}
+    }
+  };
+}
+let S = null;
+try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
+if (!S || !Array.isArray(S.cat) || !Array.isArray(S.bars) || !Array.isArray(S.orders) || !S.chats || !S.ai || !Array.isArray(S.mov) || !S.unread || !S.roi) S = defaults();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+let cur = S.bars[0] ? S.bars[0].id : '', view = 'whatsapp', busy = false, typing = '', cq = '', fresh = null, editing = null, draft = [], playing = null, voiceDraft = false, mtab = 'list';
+let aiState = {ok:null, txt:'Se activa con el primer pedido'}, micState = 'comprobando', voiceState = 'comprobando';
+
+const P = id => S.cat.find(c => c.id === id) || {id, n:'Producto borrado', u:'', p:0, iva:21, s:0, a:[]};
+const B = id => S.bars.find(b => b.id === id);
+const chatOf = id => (S.chats[id] = S.chats[id] || []);
+const total = ls => ls.reduce((a, l) => a + l.q * P(l.id).p, 0);
+const stockOf = id => P(id).s;
+const pendingOf = id => S.orders.find(o => o.bar === id && o.st === 'wait');
+const orderOf = id => pendingOf(id) || [...S.orders].reverse().find(o => o.bar === id);
+const lineTxt = l => `• ${l.q} × ${P(l.id).n}${P(l.id).u ? ` (${P(l.id).u})` : ''}`;
+const merge = ls => { const m = new Map(); for (const l of ls) { const o = m.get(l.id); if (o) o.q += l.q; else m.set(l.id, {...l}); } return [...m.values()]; };
+const sameLines = (a, b) => a.length === b.length && a.every(l => b.some(x => x.id === l.id && x.q === l.q));
+const initials = n => n.split(/\s+/).filter(w => w.length > 2).map(w => w[0]).join('').slice(0, 2).toUpperCase() || n.slice(0, 2).toUpperCase();
+
+/* ---------- stock: goes down when an order is confirmed, comes back when it is cancelled ---------- */
+function deduct(o) {
+  o.ded = [];
+  for (const l of o.lines) {
+    const c = S.cat.find(x => x.id === l.id); if (!c) continue;
+    const q = Math.min(c.s, l.q); if (q <= 0) continue;
+    c.s -= q; o.ded.push({id:l.id, q});
+    S.mov.unshift({t:hm(), id:l.id, d:-q, why:'Pedido ' + o.id});
+  }
+}
+function restore(o, why) {
+  for (const l of o.ded || []) {
+    const c = S.cat.find(x => x.id === l.id); if (!c) continue;
+    c.s += l.q; S.mov.unshift({t:hm(), id:l.id, d:l.q, why});
+  }
+  o.ded = [];
+}
+const reorderList = () => S.cat.filter(c => c.s < (c.min || 0)).map(c => ({c, q:Math.max(1, c.min * 2 - c.s)}));
+function fitStock(lines) {
+  const short = [];
+  const out = lines.map(l => {
+    const av = S.cat.some(c => c.id === l.id) ? P(l.id).s : 0;
+    if (av >= l.q) return l;
+    short.push(av > 0 ? `De ${P(l.id).n} solo quedaban ${av}.` : `${P(l.id).n} se ha agotado.`);
+    return {...l, q:av};
+  }).filter(l => l.q > 0);
+  return {lines:out, short};
+}
+const trimMov = () => { if (S.mov.length > 80) S.mov.length = 80; };
+
+/* ---------- undo + toast ---------- */
+let undoSnap = null, toastTimer = 0;
+function toast(msg, undo) {
+  $('#tmsg').textContent = msg;
+  $('#tundo').hidden = !undo;
+  $('#toast').hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { $('#toast').hidden = true; undoSnap = null; }, undo ? 7000 : 5000);
+}
+const snap = () => { undoSnap = JSON.stringify(S); };
+
+/* ---------- local reading rules, used only when Claude is not available ---------- */
+const NUM = {un:1, una:1, uno:1, dos:2, tres:3, cuatro:4, cinco:5, seis:6, siete:7, ocho:8, nueve:9, diez:10, once:11, doce:12, quince:15, veinte:20, treinta:30, 'un par':2, 'media docena':6};
+const NRE = /\b(media docena|un par|\d+|una|uno|un|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|quince|veinte|treinta)\b/g;
+const REM = /\b(quita|quitame|quitale|quitar|no me pongas|no me mandes|elimina|borra)\b/;
+const YES = /^(si|vale|ok|okey|confirma|confirmalo|perfecto|dale|correcto|de acuerdo)([\s!.,]+(si|vale|ok|confirma|confirmalo|perfecto|dale|gracias|illo|crack|tio|bro))*[\s!.,]*$/;
+const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+function aliases() {
+  return S.cat.flatMap(c => [c.n, ...(c.a || [])].map(a => [norm(a).trim(), c.id])).filter(x => x[0].length > 2).sort((x, y) => y[0].length - x[0].length);
+}
+function localParse(text) {
+  const t = norm(text), taken = [], hits = [];
+  for (const [a, id] of aliases()) {
+    const re = new RegExp('(^|[^a-z0-9])(' + reEsc(a) + ')(?![a-z0-9])', 'g'); let m;
+    while ((m = re.exec(t))) {
+      const s = m.index + m[1].length, e = s + a.length;
+      if (!taken.some(([x, y]) => s < y && e > x)) { taken.push([s, e]); hits.push({id, s, e}); }
+      re.lastIndex = e;
+    }
+  }
+  hits.sort((x, y) => x.s - y.s);
+  const out = []; let prev = 0;
+  for (const h of hits) {
+    const seg = t.slice(prev, h.s);
+    const near = seg.split(/[,.;]| y | pero /).pop();
+    const nearStart = h.s - near.length;
+    let last = null, m; NRE.lastIndex = 0;
+    while ((m = NRE.exec(near))) last = m;
+    let q = null, usual = false, from = Math.max(prev, h.s - 18);
+    if (last) { q = /^\d+$/.test(last[1]) ? +last[1] : NUM[last[1]]; from = nearStart + last.index; }
+    else if (near.includes('lo de siempre')) { usual = true; from = nearStart + near.indexOf('lo de siempre'); }
+    const neg = REM.test(near);
+    if (neg) from = Math.min(from, nearStart + near.search(REM));
+    out.push({id:h.id, q, usual, neg, f:text.slice(Math.max(0, from), h.e).trim()});
+    prev = h.e;
+  }
+  return {hits:out, all:/lo de siempre(?!\s+de\s)/.test(t)};
+}
+function buildLocal(text, bar, pend) {
+  const {hits, all} = localParse(text), map = new Map((pend || []).map(l => [l.id, {...l}])), info = [], said = new Set();
+  const usualQ = id => { const h = (bar.h || []).find(l => l.id === id); return h ? h.q : null; };
+  for (const h of hits) {
+    if (h.neg) { if (map.has(h.id)) { map.delete(h.id); info.push({id:h.id, q:0, f:h.f, neg:true}); } continue; }
+    let q = h.q, guess = false;
+    if (!q && h.usual) q = usualQ(h.id);
+    if (!q) { q = 1; guess = true; }
+    if (said.has(h.id) && !guess) map.get(h.id).q += q; else if (!said.has(h.id)) map.set(h.id, {id:h.id, q});
+    said.add(h.id); info.push({id:h.id, q, f:h.f, guess});
+  }
+  if (all) for (const l of bar.h || []) if (!map.has(l.id) && S.cat.some(c => c.id === l.id)) { map.set(l.id, {...l}); info.push({id:l.id, q:l.q, f:'lo de siempre'}); }
+  return {lines:[...map.values()], info, missing:[]};
+}
+
+/* ---------- Claude, dictation and voice capabilities ---------- */
+const use = n => (window.claude && window.claude.use ? window.claude.use(n) : Promise.resolve(null)).catch(() => null);
+const sampleP = use('sample'), dictP = use('dictation'), ttsP = use('tts'), dlP = use('downloads');
+let sampleOff = false;
+/* Real backend (app/server.py). Open the demo with ?api=http://localhost:8000 to use it. */
+const API = new URLSearchParams(location.search).get('api');
+async function askBackend(text, bar, pend) {
+  const r = await fetch(API.replace(/\/$/, '') + '/api/parse', {method:'POST', headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({customer:bar.id, message:text, pending:pend ? Object.fromEntries(pend.map(l => [l.id, l.q])) : null})});
+  if (!r.ok) throw {code:'upstream_error'};
+  const d = await r.json();
+  if (d.engine !== 'claude') throw {code:'upstream_error'};
+  const lines = Object.entries(d.lines).filter(([id]) => S.cat.some(c => c.id === id)).map(([id, q]) => ({id, q}));
+  const info = d.detail.map(l => ({id:l.id, q:l.qty, f:String(l.phrase).slice(0, 90), guess:l.qty_guessed}));
+  for (const p of pend || []) if (!d.lines[p.id]) info.push({id:p.id, q:0, f:'quitado del pedido', neg:true});
+  return {lines, info, missing:d.not_found.slice(0, 5)};
+}
+async function askClaude(text, bar, pend) {
+  if (API) return askBackend(text, bar, pend);
+  const s = await sampleP;
+  if (!s) throw {code:'no_disponible'};
+  if (sampleOff) throw {code:'not_granted'};
+  const prompt = `Eres el sistema que toma los pedidos de ${S.name}, una distribuidora de bebidas y suministros para bares y restaurantes de Málaga.
+
+El cliente "${bar.n}" ha mandado este mensaje por WhatsApp. Suele ser un audio pasado a texto por un reconocedor de voz, así que puede traer palabras mal oídas o mal escritas (por ejemplo "cruz campo" por Cruzcampo, "cocacola" o "coca" por Coca-Cola, números escritos como palabras) y habla andaluza. Interprétalo por el sentido, como lo haría un comercial de la distribuidora.
+"""${text}"""
+
+Catálogo (id | producto | formato | cómo lo suelen llamar los bares):
+${S.cat.map(c => `${c.id} | ${c.n} | ${c.u} | ${(c.a || []).join(', ')}`).join('\n')}
+
+Pedido de siempre de este bar: ${(bar.h || []).map(l => `${l.q} x ${l.id}`).join(', ') || 'no tiene'}
+${pend ? `Tiene un pedido abierto, aún sin confirmar: ${pend.map(l => `${l.q} x ${l.id}`).join(', ')}` : 'No tiene pedido abierto.'}
+
+Reglas, en este orden:
+1. No añadas NADA que el mensaje no pida. Un producto solo entra si el bar lo nombra o si dice "lo de siempre".
+2. Si hay pedido abierto, devuelve el pedido COMPLETO resultante: el abierto con los cambios del mensaje (añadir, quitar, cambiar cantidades). Si no pide cambios, devuélvelo igual.
+3. "Lo de siempre" sin producto = todo el pedido de siempre. "Lo de siempre de X" = la cantidad habitual de X.
+4. Si no dice cuántos de un producto, pon 1 y marca "sin_cantidad": true. "Un par" = 2. "Otra" o "una más" suma 1 a lo que ya hubiera.
+5. Usa solo ids del catálogo. Lo que pida y no esté en el catálogo va en "no_encontrado", con sus palabras.
+6. "frase" es el trozo literal del mensaje que pide ese producto, o "pedido abierto" si viene del pedido anterior.
+
+Responde solo con este JSON:
+{"lineas":[{"id":"coca33","cantidad":3,"frase":"tres cajas de coca","sin_cantidad":false}],"no_encontrado":[]}`;
+  let r;
+  try { r = await s.json(prompt, {modelTier:'quick', cache:false}); }
+  catch (e) { if (e && (e.code === 'not_granted' || e.code === 'sampling_disabled')) sampleOff = true; throw e; }
+  if (!r || !Array.isArray(r.lineas)) throw {code:'formato'};
+  const ok = r.lineas.filter(l => l && S.cat.some(c => c.id === l.id) && Number.isFinite(+l.cantidad) && +l.cantidad > 0 && +l.cantidad < 1000);
+  const lines = merge(ok.map(l => ({id:l.id, q:Math.round(+l.cantidad)})));
+  const info = ok.map(l => ({id:l.id, q:Math.round(+l.cantidad), f:String(l.frase || '').slice(0, 90), guess:!!l.sin_cantidad}));
+  for (const p of pend || []) if (!lines.some(l => l.id === p.id)) info.push({id:p.id, q:0, f:'quitado del pedido', neg:true});
+  const missing = Array.isArray(r.no_encontrado) ? r.no_encontrado.map(x => String(x).slice(0, 60)).filter(Boolean).slice(0, 5) : [];
+  return {lines, info, missing};
+}
+const AI_WHY = {no_disponible:'aquí no hay acceso a Claude', not_granted:'no se dio permiso a Claude', sampling_disabled:'Claude no está disponible en esta cuenta', rate_limited:'demasiadas peticiones seguidas', session_expired:'hay que volver a iniciar sesión', invalid_json:'Claude contestó en un formato raro', formato:'Claude contestó en un formato raro', upstream_error:'fallo de conexión'};
+async function parse(text, bar, pend) {
+  try {
+    const r = await askClaude(text, bar, pend);
+    aiState = {ok:true, txt:'Claude conectado'};
+    return {...r, eng:'Leído por Claude.'};
+  } catch (e) {
+    const why = AI_WHY[e && e.code] || 'fallo de conexión';
+    aiState = {ok:false, txt:'Modo respaldo: ' + why};
+    return {...buildLocal(text, bar, pend), eng:`Leído con las reglas de respaldo porque ${why}. Son menos listas que Claude.`};
+  }
+}
+
+/* ---------- order flow ---------- */
+function check(lines) {
+  const out = [], notes = [], swaps = {}, shorts = {};
+  for (const l of merge(lines)) {
+    const it = P(l.id), av = stockOf(l.id), alt = it.alt && S.cat.find(c => c.id === it.alt);
+    if (av >= l.q) { out.push({id:l.id, q:l.q}); continue; }
+    if (alt && alt.s >= l.q) { out.push({id:alt.id, q:l.q}); swaps[l.id] = alt.id; notes.push(`No nos queda ${it.n}. Te he puesto ${alt.n} en su lugar.`); continue; }
+    shorts[l.id] = Math.max(0, av);
+    if (av > 0) { out.push({id:l.id, q:av}); notes.push(`De ${it.n} solo quedan ${av}: te pongo ${av} y el resto en cuanto entre.`); }
+    else notes.push(`${it.n} está agotado ahora mismo. Te aviso en cuanto entre.`);
+  }
+  return {lines:merge(out), notes, swaps, shorts};
+}
+function putOrder(bar, lines) {
+  let o = pendingOf(bar.id);
+  if (o) { o.lines = lines; o.t = hm(); }
+  else { S.seq++; o = {id:'P-' + String(S.seq).padStart(4, '0'), bar:bar.id, t:hm(), st:'wait', lines, ded:[]}; S.orders.push(o); }
+  fresh = o.id;
+  return o;
+}
+function clearQR(id) { chatOf(id).forEach(m => { m.qr = false; }); }
+function confirmOrder(o, note) {
+  const bar = B(o.bar); if (!bar) return;
+  const fit = fitStock(o.lines);
+  clearQR(bar.id);
+  if (!fit.lines.length) {
+    S.orders = S.orders.filter(x => x !== o);
+    chatOf(bar.id).push({who:'d', t:hm(), text:`Lo siento, se nos ha agotado lo que pedías. El pedido ${o.id} queda anulado y te aviso en cuanto entre.`});
+    save(); renderAll(); toast(`Pedido ${o.id} anulado: no queda stock.`); return;
+  }
+  o.lines = fit.lines; o.st = 'ok'; o.t = hm(); fresh = o.id;
+  deduct(o); trimMov();
+  bar.h = o.lines.map(l => ({...l}));
+  delete bar.sleep;
+  const extra = [note, ...fit.short].filter(Boolean);
+  chatOf(bar.id).push({who:'d', t:hm(), text:`${extra.length ? extra.join('\n') + '\n' : ''}Hecho. Pedido ${o.id}. Sale mañana en el ${ROUTES[bar.r]}. Total: ${eur(total(o.lines))} + IVA. Gracias.`});
+  save(); renderAll();
+  toast(`Pedido ${o.id} confirmado. Stock descontado: ${o.ded.map(l => `${l.q} ${P(l.id).n}`).join(', ')}.`);
+}
+async function send(text, voice, sample, barId) {
+  text = String(text || '').trim();
+  const bar = B(barId || cur);
+  if (!text || busy || !bar) return false;
+  const chat = chatOf(bar.id), pend = pendingOf(bar.id);
+  chat.push({who:'bar', voice:!!voice, sample:!!sample, text, t:hm()});
+  if (bar.id !== cur) S.unread[bar.id] = (S.unread[bar.id] || 0) + 1;
+  if (pend && YES.test(norm(text))) { confirmOrder(pend); return true; }
+  busy = true; typing = bar.id; renderChat(); renderConvs();
+  let res;
+  try { [res] = await Promise.all([parse(text, bar, pend && pend.lines), wait(700)]); }
+  catch (e) { res = {lines:[], info:[], missing:[], eng:'No se pudo leer el mensaje.'}; }
+  busy = false; typing = '';
+  S.parsed = (S.parsed || 0) + 1;
+  const {lines, notes, swaps, shorts} = check(res.lines);
+  const chit = !res.info.length && !(res.missing || []).length && !lines.length && CHIT.test(norm(text));
+  for (const i of res.info) if (i.guess && !i.neg) notes.push(`No me has dicho cuántos de ${P(i.id).n}: te pongo ${i.q}.`);
+  for (const x of res.missing || []) notes.push(`"${x}" no lo tenemos en el catálogo.`);
+  clearQR(bar.id);
+  if (!lines.length) {
+    if (pend && res.info.some(i => i.neg)) {
+      S.orders = S.orders.filter(o => o !== pend);
+      chat.push({who:'d', t:hm(), text:`Vale, te anulo el pedido ${pend.id}. Si necesitas algo, mándame un audio.`});
+    } else if (chit) {
+      chat.push({who:'d', t:hm(), text:/gracias|vale|ok|perfecto|genial/.test(norm(text)) ? '¡A ti! Cualquier cosa, mándame un audio con el pedido.' : '¡Buenas! Mándame el pedido por audio o por escrito y te lo dejo listo para mañana.'});
+    } else chat.push({who:'d', t:hm(), text:(notes.length ? notes.join('\n') + '\n' : '') + 'No he pillado el pedido. ¿Me dices producto y cantidad?'});
+  } else if (pend && sameLines(lines, pend.lines)) {
+    chat.push({who:'d', t:hm(), qr:true, text:`No he visto cambios en tu pedido ${pend.id}:\n${lines.map(lineTxt).join('\n')}\nTotal: ${eur(total(lines))} + IVA\n¿Te lo confirmo tal cual?`});
+  } else {
+    const o = putOrder(bar, lines);
+    chat.push({who:'d', t:hm(), qr:true, text:(pend ? `Corregido. El pedido ${o.id} te queda así:\n` : `${bar.n}, te preparo para mañana:\n`) +
+      lines.map(lineTxt).join('\n') + (notes.length ? '\n\n' + notes.join('\n') : '') + `\nTotal: ${eur(total(lines))} + IVA\n¿Lo confirmo?`});
+  }
+  if (!chit) S.ai[bar.id] = {heard:text, eng:res.eng, notes, info:res.info.map(i => ({...i, to:swaps[i.id] || null, short:i.id in shorts ? shorts[i.id] : null}))};
+  save(); renderAll();
+  return true;
+}
+async function simulate() {
+  if (busy) { toast('Espera a que la IA termine con el mensaje anterior.'); return; }
+  let list = S.bars.filter(b => b.id !== cur && !pendingOf(b.id) && !b.sleep);
+  if (!list.length) list = S.bars.filter(b => !pendingOf(b.id));
+  if (!list.length) { toast('Todos los bares tienen ya un pedido esperando respuesta.'); return; }
+  const b = list[Math.floor(Math.random() * list.length)], t = INCOMING[Math.floor(Math.random() * INCOMING.length)];
+  toast(`${b.n} acaba de mandar un audio. La IA lo está leyendo…`);
+  if (await send(t, true, true, b.id)) toast(b.id === cur ? `Pedido de ${b.n} leído.` : `Pedido de ${b.n} leído por la IA. Toca su chat en la lista para verlo.`);
+}
+function answer(yes) {
+  const bar = B(cur), o = bar && pendingOf(bar.id); if (!bar) return;
+  chatOf(bar.id).push({who:'bar', t:hm(), text:yes ? 'Sí, confirma' : 'Cambiar algo'});
+  if (yes && o) { confirmOrder(o); return; }
+  clearQR(bar.id);
+  chatOf(bar.id).push({who:'d', t:hm(), text:'Dime qué cambias y te lo corrijo. Por ejemplo: "quítame la Fanta y ponme dos de coca".'});
+  save(); renderAll();
+}
+function remind(id) {
+  const bar = B(id); if (!bar) return;
+  const lines = check((bar.h || []).filter(l => S.cat.some(c => c.id === l.id))).lines;
+  if (!lines.length) { toast('Este bar no tiene pedido de siempre todavía.'); return; }
+  cur = id; mtab = 'chat';
+  clearQR(id);
+  const o = putOrder(bar, lines);
+  chatOf(id).push({who:'d', t:hm(), qr:true, text:`Hola, ${bar.n}. Mañana pasamos por ${bar.z}. ¿Te preparamos lo de siempre?\n${lines.map(lineTxt).join('\n')}\nTotal: ${eur(total(lines))} + IVA`});
+  S.ai[id] = {heard:'', eng:`Mensaje automático: ${bar.n} no ha pedido en su día habitual. Se le ofrece su pedido de siempre (${o.id}).`, notes:[], info:lines.map(l => ({...l, f:'pedido de siempre'}))};
+  save(); setView('whatsapp');
+}
+function cancelOrder(o) {
+  snap();
+  if (o.st === 'ok') restore(o, 'Anulado ' + o.id);
+  S.orders = S.orders.filter(x => x !== o); clearQR(o.bar);
+  chatOf(o.bar).push({who:'d', t:hm(), text:`Tu pedido ${o.id} queda anulado. Cualquier cosa, mándanos un audio.`});
+  save(); renderAll(); toast(`Pedido ${o.id} anulado${o.st === 'ok' ? '. El stock ha vuelto al almacén' : ''}.`, true);
+}
+function saveEdit(o) {
+  const lines = merge(draft.filter(l => l.q > 0));
+  snap(); editing = null;
+  if (!lines.length) { if (o.st === 'ok') restore(o, 'Anulado ' + o.id); S.orders = S.orders.filter(x => x !== o); save(); renderAll(); toast(`Pedido ${o.id} anulado.`, true); return; }
+  let short = '';
+  if (o.st === 'ok') {
+    restore(o, 'Cambio en ' + o.id);
+    const fit = fitStock(lines);
+    if (!fit.lines.length) { S.orders = S.orders.filter(x => x !== o); save(); renderAll(); toast(`Pedido ${o.id} anulado: no queda stock de nada.`, true); return; }
+    o.lines = fit.lines; deduct(o); trimMov(); short = fit.short.join(' ');
+    chatOf(o.bar).push({who:'d', t:hm(), text:`Hemos ajustado tu pedido ${o.id}:\n${o.lines.map(lineTxt).join('\n')}\nTotal: ${eur(total(o.lines))} + IVA`});
+  } else o.lines = lines;
+  fresh = o.id; save(); renderAll(); toast(`Pedido ${o.id} guardado${o.st === 'ok' ? ' y stock recalculado' : ''}.${short ? ' ' + short : ''}`, true);
+}
+
+/* ---------- voice playback ---------- */
+let tts = null;
+ttsP.then(t => { tts = t; voiceState = t ? 'voz de Claude' : (window.speechSynthesis ? 'voz del navegador' : 'no disponible'); renderSettings(); });
+function voiceDone(i) { if (playing === i) { playing = null; renderChat(); } }
+function speakBrowser(text, i) {
+  if (!window.speechSynthesis) { playing = null; renderChat(); toast('Este navegador no puede leer el audio. Tienes la transcripción debajo.'); return; }
+  const u = new SpeechSynthesisUtterance(text), vs = speechSynthesis.getVoices();
+  u.lang = 'es-ES';
+  const v = vs.find(x => /^es[-_]ES/i.test(x.lang)) || vs.find(x => /^es/i.test(x.lang));
+  if (v) u.voice = v;
+  u.onend = () => voiceDone(i); u.onerror = () => voiceDone(i);
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+function stopVoice() {
+  if (tts) Promise.resolve().then(() => tts.stop()).catch(() => {});
+  if (window.speechSynthesis) speechSynthesis.cancel();
+  playing = null;
+}
+function play(i) {
+  const m = chatOf(cur)[i]; if (!m) return;
+  if (playing === i) { stopVoice(); renderChat(); return; }
+  stopVoice(); playing = i; renderChat();
+  if (tts) {
+    tts.speak(m.text, m.sample ? {language:'es'} : {}).then(() => voiceDone(i), e => {
+      if (playing !== i) return;
+      if (e && e.code === 'not_granted') tts = null;
+      speakBrowser(m.text, i);
+    });
+  } else speakBrowser(m.text, i);
+}
+
+/* ---------- microphone: dictation fills the box, the person checks it and sends ---------- */
+let dict = null, rec = null, dictating = false, base = '';
+dictP.then(d => {
+  dict = d;
+  micState = d ? 'dictado de Claude' : ((window.SpeechRecognition || window.webkitSpeechRecognition) ? 'micro del navegador' : 'no disponible aquí');
+  if (d) {
+    d.onPartial(({text}) => { $('#txt').value = (base + ' ' + text).trim(); });
+    d.onFinal(({text}) => { base = (base + ' ' + text).trim(); $('#txt').value = base; });
+    d.onState(({state}) => { if (state === 'listening') setMic(true); else finishDictation(); });
+  }
+  renderSettings();
+});
+function setMic(on) {
+  $('#mic').classList.toggle('on', on);
+  $('#mic').setAttribute('aria-label', on ? 'Parar de grabar' : 'Grabar un audio');
+  $('#txt').placeholder = on ? 'Escuchando… pulsa el micro para parar' : 'Escribe como lo diría el bar';
+}
+function finishDictation() {
+  if (!dictating) return;
+  dictating = false; setMic(false);
+  const v = $('#txt').value.trim();
+  if (v) { voiceDraft = true; $('#review').hidden = false; $('#txt').focus(); }
+  else toast('No se ha oído nada. Prueba otra vez hablando cerca del micro.');
+}
+const micHelp = 'El micro funciona en Chrome o en la app de escritorio de Claude. Aquí usa los audios de ejemplo o escribe el pedido.';
+$('#mic').addEventListener('click', () => {
+  if (dictating) { if (dict) dict.stop().catch(() => finishDictation()); else if (rec) rec.stop(); return; }
+  stopVoice(); base = ''; $('#txt').value = ''; $('#review').hidden = true;
+  if (dict) {
+    dictating = true; setMic(true);
+    dict.start().catch(e => { dictating = false; setMic(false); toast(e && e.code === 'not_granted' ? 'Has rechazado el micro. Puedes usar los audios de ejemplo o escribir.' : 'No se pudo abrir el micro. Prueba otra vez.'); });
+    return;
+  }
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { toast(micHelp); return; }
+  try {
+    rec = new SR(); rec.lang = 'es-ES'; rec.interimResults = true; rec.continuous = false;
+    rec.onresult = e => { let s = ''; for (let i = 0; i < e.results.length; i++) s += e.results[i][0].transcript; $('#txt').value = s; };
+    rec.onerror = () => { dictating = false; setMic(false); $('#txt').value = ''; toast(micHelp); };
+    rec.onend = () => { rec = null; finishDictation(); };
+    dictating = true; setMic(true); rec.start();
+  } catch (e) { dictating = false; setMic(false); rec = null; toast(micHelp); }
+});
+
+/* ---------- render: WhatsApp view ---------- */
+function wave(seed) {
+  let s = seed % 2147483646 + 1, r = '';
+  for (let i = 0; i < 30; i++) { s = s * 16807 % 2147483647; const h = 4 + s % 18; r += `<rect x="${i * 4}" y="${(22 - h) / 2}" width="2.2" height="${h}" rx="1"/>`; }
+  return `<svg class="wave" viewBox="0 0 120 22" preserveAspectRatio="none" aria-hidden="true">${r}</svg>`;
+}
+const ICON_PLAY = '<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>', ICON_STOP = '<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
+function renderConvs() {
+  const last = b => { const c = S.chats[b.id] || []; return c.length ? c[c.length - 1] : null; };
+  const f = norm(cq.trim());
+  const items = S.bars.filter(b => !f || norm(b.n + ' ' + b.z).includes(f)).map(b => ({b, m:last(b)})).sort((x, y) => (y.m ? y.m.t : '').localeCompare(x.m ? x.m.t : ''));
+  $('#convs').innerHTML = items.length ? items.map(({b, m}) => {
+    const o = orderOf(b.id), st = pendingOf(b.id) ? '<em>Esperando respuesta</em>' : b.sleep ? '<em>Lleva días sin pedir</em>' : o ? `<em class="ok">Pedido ${esc(o.id)}</em>` : '';
+    const prev = m ? (m.voice ? 'Audio: ' + m.text : (m.who === 'd' ? 'Tú: ' : '') + m.text.split('\n')[0]) : 'Sin mensajes';
+    return `<button type="button" class="cv" data-bar="${esc(b.id)}" aria-current="${b.id === cur}"><div class="av">${esc(initials(b.n))}</div><div class="tx"><b>${esc(b.n)}<time>${m ? esc(m.t) : ''}</time></b><span>${esc(prev)}</span>${st}</div>${S.unread[b.id] ? `<span class="badge" aria-label="${S.unread[b.id]} sin leer">${S.unread[b.id]}</span>` : ''}</button>`;
+  }).join('') : `<p class="empty">Ningún bar coincide con "${esc(cq)}".</p>`;
+}
+function bubble(m, i, last) {
+  const secs = Math.min(59, Math.max(3, Math.round(m.text.length / 13)));
+  const body = m.voice
+    ? `<div class="vn"><button type="button" class="play" data-play="${i}" aria-label="${playing === i ? 'Parar audio' : 'Escuchar audio'}">${playing === i ? ICON_STOP : ICON_PLAY}</button>${wave(m.text.length * 97)}<span>0:${String(secs).padStart(2, '0')}</span></div><div class="tr">Transcripción: ${esc(m.text)}</div>`
+    : esc(m.text);
+  const qr = m.qr && last && pendingOf(cur) ? `<div class="qr"><button type="button" class="pri" data-yes="1">Sí, confirma</button><button type="button" data-yes="0">Cambiar algo</button></div>` : '';
+  return `<div class="m${m.who === 'd' ? ' d' : ''}">${body}<time>${esc(m.t)}</time></div>${qr}`;
+}
+function renderMtabs() {
+  const b = B(cur), p = b && pendingOf(cur);
+  $('#mtabs').innerHTML = [['list', 'Bares'], ['chat', b ? b.n : 'Chat'], ['order', p ? 'Pedido ●' : 'Pedido']]
+    .map(([k, l]) => `<button type="button" data-mtab="${k}" aria-pressed="${mtab === k}">${esc(l)}</button>`).join('');
+}
+function renderChat() {
+  const bar = B(cur), box = $('#msgs');
+  $('#wa').className = 'wa t-' + mtab; renderMtabs();
+  if (!bar) { box.innerHTML = '<div class="hint">Añade un cliente en Clientes para empezar.</div>'; $('#av').textContent = ''; $('#chatName').textContent = 'Sin clientes'; $('#chatSub').textContent = ''; return; }
+  const chat = chatOf(cur), lastQR = chat.map(m => !!m.qr).lastIndexOf(true);
+  $('#av').textContent = initials(bar.n);
+  $('#chatName').textContent = bar.n;
+  $('#chatSub').textContent = `${bar.z} · ${ROUTES[bar.r]}`;
+  box.innerHTML = (chat.length ? '' : `<div class="hint">Chat con ${esc(bar.n)}. Pulsa un audio de ejemplo, graba con el micro o escribe un pedido como lo diría el bar.</div>`) +
+    chat.map((m, i) => bubble(m, i, i === lastQR)).join('') + (typing === cur ? `<div class="typing">${esc(S.name)} está escribiendo…</div>` : '');
+  box.scrollTop = box.scrollHeight;
+}
+function renderOrderPane() {
+  const bar = B(cur), ob = $('#ob');
+  if (!bar) { ob.innerHTML = ''; $('#ostate').innerHTML = ''; return; }
+  const a = S.ai[cur], o = orderOf(cur);
+  $('#ostate').innerHTML = o ? `<span class="chip${o.st === 'wait' ? ' wait' : ''}">${o.st === 'wait' ? 'Esperando al bar' : 'Confirmado'}</span>` : '<span class="chip no">Sin pedido</span>';
+  let h = '';
+  if (a) {
+    h += `<h3>1. Lo que ha dicho</h3>` + (a.heard ? `<div class="heard"><small>Mensaje de ${esc(bar.n)}</small>${esc(a.heard)}</div>` : `<p class="said">${esc(a.eng)}</p>`);
+    h += `<h3>2. Lo que ha entendido la IA</h3><table><thead><tr><th>Lo pidió así</th><th>Producto</th><th class="num">Cant.</th></tr></thead><tbody>` +
+      (a.info.length ? a.info.map(l => `<tr><td class="said">${esc(l.f)}</td><td>${esc(P(l.id).n)}${l.to ? `<span class="swap">Sin stock: se ofrece ${esc(P(l.to).n)}</span>` : ''}${l.neg ? '<span class="swap">Quitado del pedido</span>' : ''}${l.short != null ? `<span class="swap">${l.short ? `Solo quedan ${l.short}: van ${l.short}` : 'Agotado: no entra en el pedido'}</span>` : ''}${l.guess ? '<span class="swap">No dijo cantidad</span>' : ''}</td><td class="num">${l.neg ? '0' : l.q}</td></tr>`).join('')
+        : '<tr><td colspan="3" class="said">No se encontró ningún producto del catálogo.</td></tr>') + '</tbody></table>' +
+      ((a.notes || []).length ? `<ul class="notes">${a.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : '');
+  }
+  if (o) {
+    const ok = o.st === 'ok';
+    h += `<h3>${a ? '3. ' : ''}Pedido ${esc(o.id)} y stock</h3>`;
+    if (editing === o.id) h += orderCard(o, true);
+    else {
+      h += `<table><thead><tr><th>Producto</th><th class="num">Cant.</th><th class="num">Stock</th><th class="num">Importe</th></tr></thead><tbody>` +
+        o.lines.map(l => { const s = stockOf(l.id), d = ((o.ded || []).find(x => x.id === l.id) || {q:0}).q; return `<tr><td>${esc(P(l.id).n)}</td><td class="num">${l.q}</td><td class="num">${ok ? `<span class="down">${s + d} → ${s}</span>` : (s < l.q ? `<b class="bad">${s}, faltan ${l.q - s}</b>` : `${s} → <b>${s - l.q}</b>`)}</td><td class="num">${eur(l.q * P(l.id).p)}</td></tr>`; }).join('') +
+        `</tbody></table><div class="totrow"><span>Total</span><span>${eur(total(o.lines))} + IVA</span></div>` +
+        `<p class="eng">${ok ? 'Stock ya descontado del almacén.' : 'El stock se descontará cuando el bar confirme.'}</p>` +
+        `<div class="acts">${ok ? `<button type="button" class="sm pri" data-act="albaran" data-id="${esc(o.id)}">Albarán</button>` : `<button type="button" class="sm pri" data-act="confirm" data-id="${esc(o.id)}">Confirmar por teléfono</button>`}<button type="button" class="sm" data-act="edit" data-id="${esc(o.id)}">Editar</button><button type="button" class="sm bad" data-act="cancel" data-id="${esc(o.id)}">Anular</button></div>`;
+    }
+  }
+  if (!a && !o) h = `<p class="empty">Cuando ${esc(bar.n)} mande un pedido, aquí verás lo que ha entendido la IA y cómo baja el stock.</p>`;
+  if (a && a.eng && a.heard) h += `<p class="eng">${esc(a.eng)}</p>`;
+  ob.innerHTML = h;
+}
+
+/* ---------- render: pedidos de mañana ---------- */
+function renderStats() {
+  const ok = S.orders.filter(o => o.st === 'ok'), w = S.orders.length - ok.length;
+  $('#stats').innerHTML = [
+    [S.orders.length, 'pedidos para mañana'],
+    [eur(ok.reduce((a, o) => a + total(o.lines), 0)), 'confirmado, sin IVA'],
+    [w, w === 1 ? 'esperando respuesta del bar' : 'esperando respuesta de los bares'],
+    [0, 'pedidos tecleados a mano']
+  ].map(([b, s]) => `<div><b>${esc(b)}</b><span>${s}</span></div>`).join('');
+}
+function orderCard(o, bare) {
+  const b = B(o.bar) || {n:'Cliente borrado', z:''};
+  if (editing === o.id) {
+    const opts = S.cat.filter(c => !draft.some(l => l.id === c.id)).map(c => `<option value="${esc(c.id)}">${esc(c.n)}</option>`).join('');
+    return `<div class="${bare ? '' : 'ord'}">${bare ? '' : `<div class="hd">${esc(b.n)}<span class="sub">${esc(o.id)}</span></div>`}` +
+      draft.map((l, i) => `<div class="erow"><input type="number" min="0" step="1" value="${l.q}" data-dq="${i}" aria-label="Cantidad de ${esc(P(l.id).n)}"><span>${esc(P(l.id).n)}</span><button type="button" class="sm" data-drm="${i}">Quitar</button></div>`).join('') +
+      (opts ? `<div class="erow"><select class="f" data-dsel aria-label="Producto a añadir">${opts}</select><button type="button" class="sm" data-act="dadd">Añadir</button></div>` : '') +
+      `<div class="acts"><button type="button" class="sm pri" data-act="save" data-id="${esc(o.id)}">Guardar</button><button type="button" class="sm" data-act="discard">Descartar</button></div></div>`;
+  }
+  const btns = o.st === 'wait'
+    ? `<button type="button" class="sm pri" data-act="confirm" data-id="${esc(o.id)}">Confirmar</button><button type="button" class="sm" data-act="edit" data-id="${esc(o.id)}">Editar</button><button type="button" class="sm bad" data-act="cancel" data-id="${esc(o.id)}">Anular</button>`
+    : `<button type="button" class="sm" data-act="albaran" data-id="${esc(o.id)}">Albarán</button><button type="button" class="sm" data-act="edit" data-id="${esc(o.id)}">Editar</button><button type="button" class="sm bad" data-act="cancel" data-id="${esc(o.id)}">Anular</button>`;
+  return `<div class="ord${fresh === o.id ? ' new' : ''}"><div class="hd">${esc(b.n)}<span class="chip${o.st === 'wait' ? ' wait' : ''}">${o.st === 'wait' ? 'Esperando al bar' : 'Confirmado'}</span></div>` +
+    `<div class="sub">${esc(o.id)} · ${esc(b.z)} · ${esc(o.t)}</div><ul>${o.lines.map(l => `<li>${l.q} × ${esc(P(l.id).n)}</li>`).join('')}</ul><div class="tot">${eur(total(o.lines))} + IVA</div><div class="acts">${btns}<button type="button" class="sm" data-openchat="${esc(o.bar)}">Ver chat</button></div></div>`;
+}
+function renderRoutes() {
+  $('#routes').innerHTML = ROUTES.map((r, i) => {
+    const os = S.orders.filter(o => (B(o.bar) || {r:0}).r === i).sort((x, y) => (x.st === 'wait' ? 0 : 1) - (y.st === 'wait' ? 0 : 1) || y.t.localeCompare(x.t));
+    return `<div class="card route"><h3>${r}<span>${os.length} ${os.length === 1 ? 'pedido' : 'pedidos'}</span></h3>${os.length ? os.map(o => orderCard(o)).join('') : '<div class="none">Sin pedidos todavía.</div>'}</div>`;
+  }).join('');
+}
+function renderSleep() {
+  const s = S.bars.filter(b => b.sleep && !pendingOf(b.id));
+  $('#sleep').innerHTML = s.length ? s.map(b => `<li><div><b>${esc(b.n)}, ${esc(b.z)}</b><span class="bad">${esc(b.sleep)}</span><div class="said">Pedido de siempre: ${esc((b.h || []).map(l => `${l.q} × ${P(l.id).n}`).join(', '))} · ${eur(total(b.h || []))}</div></div><button type="button" class="pri" data-remind="${esc(b.id)}">Mandarle su pedido de siempre</button></li>`).join('')
+    : '<li>Todos los bares han pedido en su día. No hay nadie a quien recuperar.</li>';
+}
+
+/* ---------- render: hoja de carga ---------- */
+function routeSheet(i) {
+  const os = S.orders.filter(o => o.st === 'ok' && (B(o.bar) || {}).r === i);
+  return {os, agg:merge(os.flatMap(o => o.lines))};
+}
+function driverText(i) {
+  const {os, agg} = routeSheet(i);
+  return `${S.name}\n${ROUTES[i]} · Reparto del ${tomorrow()}\n\nCARGA DEL CAMIÓN\n${agg.map(l => `- ${l.q} × ${P(l.id).n} (${P(l.id).u})`).join('\n')}\n\nPARADAS\n` +
+    os.map((o, k) => { const b = B(o.bar); return `${k + 1}. ${b.n} (${b.z}) · ${o.id} · ${eur(total(o.lines))} + IVA\n${o.lines.map(l => `   ${l.q} × ${P(l.id).n}`).join('\n')}`; }).join('\n');
+}
+function renderCarga() {
+  const waiting = S.orders.filter(o => o.st === 'wait').length;
+  $('#carga').innerHTML = `<p class="help">Reparto del ${esc(tomorrow())}. Solo entran los pedidos confirmados.${waiting ? ` Hay ${waiting} ${waiting === 1 ? 'pedido esperando' : 'pedidos esperando'} la respuesta del bar.` : ''}</p>` +
+    ROUTES.map((r, i) => {
+      const {os, agg} = routeSheet(i);
+      const done = agg.filter(l => S.loaded[i + ':' + l.id]).length;
+      return `<div class="card"><h2>${r}</h2><p>${os.length} ${os.length === 1 ? 'parada' : 'paradas'} · ${eur(os.reduce((a, o) => a + total(o.lines), 0))} sin IVA · cargado ${done} de ${agg.length}</p>` +
+        (os.length ? `<div class="grid2"><div class="load"><h3>1. Cargar el camión</h3>${agg.map(l => { const k = i + ':' + l.id, on = !!S.loaded[k]; return `<label class="${on ? 'done' : ''}"><input type="checkbox" data-load="${esc(k)}"${on ? ' checked' : ''}><span>${esc(P(l.id).n)}</span><b class="num">${l.q} ${esc(P(l.id).u)}</b></label>`; }).join('')}</div>` +
+          `<div><h3>2. Repartir en este orden</h3>${os.map((o, k) => { const b = B(o.bar); return `<div class="stop"><i>${k + 1}</i><div><b>${esc(b.n)}</b> <span class="said">${esc(b.z)}</span></div><span class="num">${eur(total(o.lines))}</span><ul>${o.lines.map(l => `<li>${l.q} × ${esc(P(l.id).n)}</li>`).join('')}</ul></div>`; }).join('')}</div></div>` +
+          `<div class="acts" style="margin-top:12px"><button type="button" data-copy="${i}">Copiar hoja para el conductor</button></div>`
+          : '<div class="none">Sin pedidos confirmados para este camión.</div>') + '</div>';
+    }).join('');
+}
+
+/* ---------- render: stock ---------- */
+function renderStock() {
+  $('#catalog').innerHTML = `<table><thead><tr><th>Producto</th><th>Formato</th><th class="num">Precio €</th><th class="num">IVA %</th><th class="num">Stock</th><th class="num">Mínimo</th><th>Estado</th><th>Cómo lo llaman los bares</th><th></th></tr></thead><tbody>` +
+    S.cat.map(c => `<tr>
+      <td><input data-cf="n" data-id="${esc(c.id)}" value="${esc(c.n)}" aria-label="Nombre"></td>
+      <td><input data-cf="u" data-id="${esc(c.id)}" value="${esc(c.u)}" aria-label="Formato" style="width:7.5em"></td>
+      <td class="num"><input class="n4" type="number" step="0.01" min="0" data-cf="p" data-id="${esc(c.id)}" value="${c.p}" aria-label="Precio"></td>
+      <td class="num"><input class="n4" type="number" step="1" min="0" max="21" data-cf="iva" data-id="${esc(c.id)}" value="${c.iva}" aria-label="IVA"></td>
+      <td class="num"><input class="n4" type="number" step="1" min="0" data-cf="s" data-id="${esc(c.id)}" value="${c.s}" aria-label="Stock"></td>
+      <td class="num"><input class="n4" type="number" step="1" min="0" data-cf="min" data-id="${esc(c.id)}" value="${c.min || 0}" aria-label="Stock mínimo"></td>
+      <td>${c.s <= 0 ? '<b class="bad">Agotado</b>' : c.s < (c.min || 0) ? '<b class="bad">Pedir</b>' : '<span class="ok">Bien</span>'}</td>
+      <td><input data-cf="a" data-id="${esc(c.id)}" value="${esc((c.a || []).join(', '))}" aria-label="Cómo lo llaman"></td>
+      <td><button type="button" class="sm bad" data-delprod="${esc(c.id)}">Borrar</button></td></tr>`).join('') + '</tbody></table>';
+  $('#in-p').innerHTML = S.cat.map(c => `<option value="${esc(c.id)}">${esc(c.n)}</option>`).join('');
+  const need = reorderList();
+  $('#reorder').innerHTML = need.length ? `<table><thead><tr><th>Producto</th><th class="num">Hay</th><th class="num">Mínimo</th><th class="num">Pedir</th></tr></thead><tbody>${need.map(({c, q}) => `<tr><td>${esc(c.n)}</td><td class="num">${c.s}</td><td class="num">${c.min}</td><td class="num"><b>${q}</b> ${esc(c.u)}</td></tr>`).join('')}</tbody></table><div class="acts" style="margin-top:10px"><button type="button" class="pri" data-ro="copy">Copiar pedido para el proveedor</button><button type="button" data-ro="recv">Ya ha llegado: sumarlo al stock</button></div>`
+    : '<p class="said">Todo está por encima del mínimo. No hace falta pedir nada.</p>';
+  $('#moves').innerHTML = S.mov.length ? `<table><thead><tr><th>Hora</th><th>Producto</th><th class="num">Cambio</th><th>Motivo</th></tr></thead><tbody>${S.mov.slice(0, 15).map(m => `<tr><td>${esc(m.t)}</td><td>${esc(P(m.id).n)}</td><td class="num ${m.d < 0 ? 'down' : 'up'}">${m.d > 0 ? '+' : ''}${m.d}</td><td>${esc(m.why)}</td></tr>`).join('')}</tbody></table>` : '<p class="said">Sin movimientos todavía.</p>';
+}
+
+/* ---------- render: clientes ---------- */
+function renderClients() {
+  $('#nb-r').innerHTML = ROUTES.map((r, i) => `<option value="${i}">${r}</option>`).join('');
+  $('#clients').innerHTML = `<table class="stack"><thead><tr><th>Bar</th><th>Zona</th><th>Camión de reparto</th><th>Pedido de siempre</th><th>Mañana</th><th></th></tr></thead><tbody>` +
+    S.bars.map(b => { const o = S.orders.filter(x => x.bar === b.id); return `<tr>
+      <td><b>${esc(b.n)}</b>${b.sleep ? `<span class="swap">${esc(b.sleep)}</span>` : ''}</td>
+      <td>${esc(b.z)}</td>
+      <td><select class="f" data-route="${esc(b.id)}" aria-label="Camión de ${esc(b.n)}">${ROUTES.map((r, i) => `<option value="${i}"${b.r === i ? ' selected' : ''}>${r}</option>`).join('')}</select></td>
+      <td>${(b.h || []).length ? esc(b.h.map(l => `${l.q} × ${P(l.id).n}`).join(', ')) : '<span class="said">Se aprende con su primer pedido</span>'}</td>
+      <td>${o.length ? esc(o.map(x => `${x.id}${x.st === 'wait' ? ' (esperando)' : ''}`).join(', ')) : 'Sin pedido'}</td>
+      <td><div class="acts" style="margin:0"><button type="button" class="sm" data-openchat="${esc(b.id)}">Abrir chat</button><button type="button" class="sm bad" data-delbar="${esc(b.id)}">Borrar</button></div></td></tr>`; }).join('') + '</tbody></table>';
+  for (const c of document.querySelectorAll('.stack td:not([data-l])')) { let i = 0, p = c; while ((p = p.previousElementSibling)) i += p.colSpan; c.dataset.l = c.closest('table').rows[0].cells[i]?.textContent || ''; }
+}
+
+/* ---------- render: resumen ---------- */
+function rows(items, fmt) {
+  const max = Math.max(1, ...items.map(x => x.v));
+  return items.length ? `<div class="bars">${items.map(x => `<div class="row"><span>${esc(x.k)}</span><div class="bar" style="width:${(x.v / max * 100).toFixed(1)}%"></div><span class="num">${fmt(x.v)}</span></div>`).join('')}</div>` : '<p class="said">Sin datos todavía.</p>';
+}
+function renderResumen() {
+  const ok = S.orders.filter(o => o.st === 'ok'), sum = ok.reduce((a, o) => a + total(o.lines), 0);
+  const byP = {}, byR = [0, 0, 0], byB = {};
+  for (const o of ok) { const t = total(o.lines), b = B(o.bar); if (b) { byR[b.r] += t; byB[b.n] = (byB[b.n] || 0) + t; } for (const l of o.lines) byP[P(l.id).n] = (byP[P(l.id).n] || 0) + l.q * P(l.id).p; }
+  const sorted = o => Object.entries(o).map(([k, v]) => ({k, v})).sort((a, b) => b.v - a.v);
+  const low = reorderList().map(x => x.c);
+  $('#resumen').innerHTML = `<div class="kpis">${[
+    [ok.length, 'pedidos confirmados'], [eur(sum), 'vendido para mañana, sin IVA'], [eur(ok.length ? sum / ok.length : 0), 'ticket medio'], [S.parsed || 0, 'mensajes leídos por la IA'], [S.bars.filter(b => b.sleep).length, 'bares por recuperar']
+  ].map(([b, s]) => `<div><b>${esc(b)}</b><span>${s}</span></div>`).join('')}</div>
+  <div class="grid2"><div class="card"><h2>Ventas por producto</h2>${rows(sorted(byP).slice(0, 10), eur)}</div>
+  <div class="card"><h2>Ventas por camión</h2>${rows(ROUTES.map((r, i) => ({k:r, v:byR[i]})), eur)}<h2 style="margin-top:20px">Mejores clientes</h2>${rows(sorted(byB).slice(0, 6), eur)}</div></div>
+  <div class="card" style="margin-top:14px"><h2>Stock a reponer</h2>${low.length ? `<ul class="list">${low.map(c => `<li><span>${esc(c.n)}</span><b class="bad">${c.s <= 0 ? 'Agotado' : `Quedan ${c.s}`}</b></li>`).join('')}</ul>` : '<p class="said">Todo el stock está por encima del mínimo.</p>'}</div>`;
+}
+
+/* ---------- render: ahorro ---------- */
+const eur0 = n => (+n || 0).toLocaleString('es-ES', {style:'currency', currency:'EUR', maximumFractionDigits:0});
+function renderAhorro() {
+  if (!$('#roiForm').contains(document.activeElement)) $('#roiForm').innerHTML = ROI.map(([k, l, , st]) => `<label><span>${l}</span><input type="number" min="0" step="${st}" data-roi="${k}" value="${S.roi[k]}"></label>`).join('');
+  const r = S.roi, horas = r.ped * r.min * r.dias / 60, ofi = horas * r.hora, ventas = r.bares * r.compra, gan = ventas * r.margen / 100, tot = ofi + gan, neto = tot - r.cuota;
+  $('#roiOut').innerHTML = `<div class="roiout"><div class="kpis">${[
+    [Math.round(horas) + ' h', 'de oficina ahorradas al mes'], [eur0(ofi), 'ahorro en horas de oficina'], [eur0(ventas), 'ventas recuperadas de bares dormidos'], [eur0(gan), 'margen de esas ventas']
+  ].map(([b, s]) => `<div><b>${esc(b)}</b><span>${s}</span></div>`).join('')}</div>
+  <div class="big${neto < 0 ? ' bad' : ''}">${neto < 0 ? 'Pierde' : 'Le quedan'} ${eur0(Math.abs(neto))} al mes</div>
+  <p class="help">Gana ${eur0(tot)} al mes y el servicio cuesta ${eur0(r.cuota)}.${r.cuota > 0 && tot > 0 ? ` Por cada euro que paga, recupera ${(tot / r.cuota).toLocaleString('es-ES', {maximumFractionDigits:1})}.` : ''}</p>
+  <p class="help">Y lo que no sale en la cuenta: menos errores al apuntar pedidos, los bares piden a cualquier hora y nadie se queda sin su pedido por un audio que nadie escuchó.</p>
+  <p class="eng">Es una estimación con los números que da el dueño, no una promesa.</p></div>`;
+}
+
+/* ---------- render: ajustes + shell ---------- */
+function renderSettings() {
+  if (document.activeElement !== $('#dn')) $('#dn').value = S.name;
+  $('#status').innerHTML = [['Lectura de pedidos', aiState.txt, aiState.ok === false], ['Micro', micState, /no disponible/.test(micState)], ['Escuchar audios', voiceState, /no disponible/.test(voiceState)]]
+    .map(([k, v, bad]) => `<li><span>${k}</span><b class="${bad ? 'bad' : 'ok'}">${esc(v)}</b></li>`).join('');
+}
+function renderShell() {
+  $('#dname').textContent = S.name;
+  $('#logoI').textContent = (S.name.trim()[0] || 'D').toUpperCase();
+  const badge = {whatsapp:S.orders.filter(o => o.st === 'wait').length, dormidos:S.bars.filter(b => b.sleep && !pendingOf(b.id)).length, stock:reorderList().length};
+  $('#navs').innerHTML = VIEWS.map(([k, l]) => `<button type="button" class="nav" data-view="${k}" title="${l}" aria-label="${l}"${k === view ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg><span class="lbl">${l}</span>${badge[k] ? `<span class="badge">${badge[k]}</span>` : ''}</button>`).join('');
+  const v = VIEWS.find(x => x[0] === view);
+  $('#vt').textContent = v[1]; $('#vd').textContent = v[2];
+  const pill = $('#aiPill');
+  pill.classList.toggle('bad', aiState.ok === false);
+  pill.querySelector('span').textContent = aiState.ok === false ? 'IA en modo respaldo' : aiState.ok ? 'IA conectada' : 'IA lista';
+  pill.title = aiState.txt;
+}
+
+/* ---------- views ---------- */
+function setView(v) {
+  if (!VIEWS.some(x => x[0] === v)) v = 'whatsapp';
+  view = v;
+  for (const [k] of VIEWS) $('#v-' + k).hidden = k !== v;
+  try { if (location.hash !== '#' + v) history.replaceState(null, '', '#' + v); } catch (e) {}
+  renderAll();
+  window.scrollTo(0, 0);
+}
+function fitWa() {
+  if (view !== 'whatsapp') return;
+  document.documentElement.style.setProperty('--watop', Math.round($('#wa').getBoundingClientRect().top + scrollY) + 'px');
+}
+window.addEventListener('resize', fitWa);
+function renderAll() {
+  renderShell();
+  if (view === 'whatsapp') { renderConvs(); renderChat(); renderOrderPane(); }
+  else if (view === 'pedidos') { renderStats(); renderRoutes(); }
+  else if (view === 'carga') renderCarga();
+  else if (view === 'dormidos') renderSleep();
+  else if (view === 'stock') renderStock();
+  else if (view === 'clientes') renderClients();
+  else if (view === 'resumen') renderResumen();
+  else if (view === 'ahorro') renderAhorro();
+  else renderSettings();
+  fresh = null;
+  fitWa();
+}
+function openChat(id) { stopVoice(); cur = id; if (S.unread[id]) { delete S.unread[id]; save(); } mtab = 'chat'; editing = null; $('#review').hidden = true; voiceDraft = false; if (view !== 'whatsapp') setView('whatsapp'); else renderAll(); }
+
+/* ---------- albarán ---------- */
+function albaran(o) {
+  const b = B(o.bar) || {n:'Cliente', z:'', r:0};
+  const rates = {};
+  for (const l of o.lines) { const p = P(l.id); rates[p.iva] = (rates[p.iva] || 0) + l.q * p.p; }
+  const base = total(o.lines), iva = Object.entries(rates).reduce((a, [r, v]) => a + v * r / 100, 0);
+  $('#sheet').innerHTML = `<h2 id="mt">Albarán ${esc(o.id)}</h2>
+  <div class="meta"><span><b>${esc(S.name)}</b></span><span>Entrega: ${esc(tomorrow())}</span><span>Cliente: ${esc(b.n)}</span><span>${esc(b.z)} · ${ROUTES[b.r]}</span></div>
+  <div class="scroll"><table><thead><tr><th>Producto</th><th class="num">Cant.</th><th class="num">Precio</th><th class="num">IVA</th><th class="num">Importe</th></tr></thead><tbody>
+  ${o.lines.map(l => { const p = P(l.id); return `<tr><td>${esc(p.n)} <span class="said">${esc(p.u)}</span></td><td class="num">${l.q}</td><td class="num">${eur(p.p)}</td><td class="num">${p.iva}%</td><td class="num">${eur(l.q * p.p)}</td></tr>`; }).join('')}
+  <tr><td colspan="4">Base imponible</td><td class="num">${eur(base)}</td></tr>
+  ${Object.entries(rates).map(([r, v]) => `<tr><td colspan="4">IVA ${r}% sobre ${eur(v)}</td><td class="num">${eur(v * r / 100)}</td></tr>`).join('')}
+  <tr><td colspan="4"><b>Total</b></td><td class="num"><b>${eur(base + iva)}</b></td></tr></tbody></table></div>
+  <p class="eng">Precios e IVA de ejemplo.</p>
+  <div class="acts"><button type="button" class="pri" data-mact="send" data-id="${esc(o.id)}">Mandar al bar por WhatsApp</button><button type="button" data-mact="copy" data-id="${esc(o.id)}">Copiar</button><button type="button" data-mact="close">Cerrar</button></div>`;
+  $('#modal').hidden = false;
+  $('#sheet').querySelector('[data-mact="close"]').focus();
+}
+function albaranText(o) {
+  const b = B(o.bar) || {n:'Cliente', z:''};
+  return `${S.name}\nAlbarán ${o.id} · Entrega ${tomorrow()}\nCliente: ${b.n} (${b.z})\n\n${o.lines.map(l => `${l.q} × ${P(l.id).n} · ${eur(l.q * P(l.id).p)}`).join('\n')}\n\nBase: ${eur(total(o.lines))} + IVA`;
+}
+const closeModal = () => { $('#modal').hidden = true; };
+async function copy(text, okMsg) {
+  try { await navigator.clipboard.writeText(text); toast(okMsg); return; } catch (e) {}
+  try {
+    const t = document.createElement('textarea');
+    t.value = text; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+    document.body.append(t); t.select();
+    const ok = document.execCommand('copy'); t.remove();
+    if (ok) { toast(okMsg); return; }
+  } catch (e) {}
+  $('#sheet').innerHTML = `<h2 id="mt">Copia este texto</h2><p class="help">Este navegador no deja copiar solo. Ya está seleccionado: pulsa Ctrl+C, o mantén pulsado en el móvil, y pégalo donde quieras.</p><textarea class="copyta" readonly aria-label="Texto para copiar">${esc(text)}</textarea><div class="acts"><button type="button" data-mact="close">Cerrar</button></div>`;
+  $('#modal').hidden = false;
+  const ta = $('#sheet textarea'); ta.focus(); ta.select();
+}
+
+/* ---------- guided demo ---------- */
+let tourI = -1;
+const TOUR = [
+  {v:'whatsapp', hl:'#chatPane', t:'Un bar manda un audio por WhatsApp pidiendo para mañana. Pulsa el play para escucharlo.', run:() => {
+    const o = pendingOf('pepe'); if (o) S.orders = S.orders.filter(x => x !== o);
+    openChat('pepe'); return send(SAMPLES[0].t, true, true); }},
+  {v:'whatsapp', hl:'#orderPane', t:'A la derecha: lo que ha dicho el bar y lo que ha entendido la IA, con tus productos y tus precios. Entiende "coca", "lo de siempre" y el habla de aquí.'},
+  {v:'whatsapp', hl:'#chatPane', t:'El bar recibe el resumen con el total y lo confirma con un toque. En la oficina nadie ha tecleado nada.', run:() => {
+    const o = pendingOf('pepe'); if (o) { chatOf('pepe').push({who:'bar', t:hm(), text:'Sí, confirma'}); confirmOrder(o); } }},
+  {v:'whatsapp', hl:'#orderPane', t:'Al confirmar, el stock se descuenta solo. Fíjate en la columna Stock: de cuánto a cuánto ha bajado cada producto.'},
+  {v:'pedidos', hl:'#routes', t:'El pedido entra en el camión que reparte por la zona del bar, junto a los de los demás bares.'},
+  {v:'carga', hl:'#carga', t:'El almacén ve qué cargar en cada camión, y el conductor recibe sus paradas en orden por WhatsApp.'},
+  {v:'stock', hl:'#moves', t:'Cada movimiento de stock queda apuntado: lo que sale con cada pedido y lo que entra del proveedor.'},
+  {v:'whatsapp', t:'Cada pedido genera su albarán, listo para mandar al bar.', run:() => {
+    const o = [...S.orders].reverse().find(x => x.bar === 'pepe' && x.st === 'ok') || S.orders.find(x => x.st === 'ok'); if (o) albaran(o); }},
+  {v:'dormidos', hl:'#v-dormidos .card', t:'Y te avisa de los bares que han dejado de pedir, para mandarles su pedido de siempre antes de perderlos.'},
+  {v:'ahorro', hl:'#roiCard', t:'Para cerrar: con los números del dueño, lo que la distribuidora gana cada mes con esto.'}
+];
+async function tourGo(i) {
+  document.querySelectorAll('.hl').forEach(x => x.classList.remove('hl'));
+  closeModal();
+  if (i >= TOUR.length) { tourEnd(); toast('Fin de la demo. Ahora prueba tú con el micro.'); return; }
+  tourI = i;
+  const st = TOUR[i];
+  $('#tour').hidden = false;
+  $('#tourN').textContent = `Paso ${i + 1} de ${TOUR.length}`;
+  $('#tourT').textContent = st.t;
+  $('#tourNext').textContent = i === TOUR.length - 1 ? 'Terminar' : 'Siguiente';
+  $('#tourNext').disabled = true;
+  if (view !== st.v) setView(st.v);
+  if (st.v === 'whatsapp') { mtab = st.hl === '#orderPane' ? 'order' : 'chat'; renderChat(); }
+  try { if (st.run) await st.run(); } catch (e) {}
+  if (tourI !== i) return;
+  $('#tourNext').disabled = false;
+  if (st.hl) { const el = $(st.hl); if (el) { el.classList.add('hl'); el.scrollIntoView({block:'nearest', behavior:'smooth'}); } }
+}
+function tourEnd() { tourI = -1; $('#tour').hidden = true; document.querySelectorAll('.hl').forEach(x => x.classList.remove('hl')); }
+
+/* ---------- events ---------- */
+$('#navs').addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (b) { if (b.dataset.view === 'whatsapp') mtab = 'list'; setView(b.dataset.view); } });
+window.addEventListener('hashchange', () => { const v = location.hash.slice(1); if (v && v !== view) setView(v); });
+$('#convs').addEventListener('click', e => { const b = e.target.closest('[data-bar]'); if (b) openChat(b.dataset.bar); });
+$('#mtabs').addEventListener('click', e => { const b = e.target.closest('[data-mtab]'); if (b) { mtab = b.dataset.mtab; renderChat(); window.scrollTo(0, 0); } });
+$('#back').addEventListener('click', () => { mtab = 'list'; renderChat(); });
+$('#chips').innerHTML = '<b>Audios de ejemplo:</b>' + SAMPLES.map((s, i) => `<button type="button" data-s="${i}">${esc(s.l)}</button>`).join('');
+$('#chips').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) send(SAMPLES[+b.dataset.s].t, true, true); });
+$('#msgs').addEventListener('click', e => {
+  const y = e.target.closest('[data-yes]'); if (y) { answer(y.dataset.yes === '1'); return; }
+  const p = e.target.closest('[data-play]'); if (p) play(+p.dataset.play);
+});
+$('#comp').addEventListener('submit', e => {
+  e.preventDefault(); if (dictating) return;
+  const v = $('#txt').value; $('#txt').value = ''; $('#review').hidden = true;
+  const vo = voiceDraft; voiceDraft = false;
+  send(v, vo, false);
+});
+$('#sleep').addEventListener('click', e => { const b = e.target.closest('[data-remind]'); if (b) remind(b.dataset.remind); });
+document.addEventListener('input', e => { const i = e.target.dataset && e.target.dataset.dq; if (i !== undefined && draft[+i]) draft[+i].q = Math.max(0, Math.round(+e.target.value || 0)); });
+const rerenderEdit = () => { if (view === 'whatsapp') renderOrderPane(); else renderRoutes(); };
+document.addEventListener('click', e => {
+  const oc = e.target.closest('[data-openchat]'); if (oc) { openChat(oc.dataset.openchat); return; }
+  const rm = e.target.closest('[data-drm]'); if (rm) { draft.splice(+rm.dataset.drm, 1); rerenderEdit(); return; }
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const act = b.dataset.act, o = S.orders.find(x => x.id === b.dataset.id);
+  if (act === 'confirm' && o) confirmOrder(o, 'Confirmado por teléfono.');
+  else if (act === 'edit' && o) { editing = o.id; draft = o.lines.map(l => ({...l})); rerenderEdit(); }
+  else if (act === 'dadd') { const sel = b.parentElement.querySelector('[data-dsel]'); if (sel && sel.value) { draft.push({id:sel.value, q:1}); rerenderEdit(); } }
+  else if (act === 'discard') { editing = null; rerenderEdit(); }
+  else if (act === 'save' && o) saveEdit(o);
+  else if (act === 'cancel' && o) cancelOrder(o);
+  else if (act === 'albaran' && o) albaran(o);
+});
+$('#modal').addEventListener('click', e => {
+  if (e.target === $('#modal')) { closeModal(); return; }
+  const b = e.target.closest('[data-mact]'); if (!b) return;
+  const o = S.orders.find(x => x.id === b.dataset.id);
+  if (b.dataset.mact === 'close') closeModal();
+  else if (b.dataset.mact === 'copy' && o) copy(albaranText(o), 'Albarán copiado.');
+  else if (b.dataset.mact === 'send' && o) { chatOf(o.bar).push({who:'d', t:hm(), text:`Te mando el albarán de mañana:\n\n${albaranText(o)}`}); save(); closeModal(); openChat(o.bar); toast('Albarán enviado al chat del bar.'); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal').hidden) closeModal(); });
+$('#carga').addEventListener('change', e => { const k = e.target.dataset.load; if (k) { if (e.target.checked) S.loaded[k] = true; else delete S.loaded[k]; save(); renderCarga(); } });
+$('#carga').addEventListener('click', e => { const b = e.target.closest('[data-copy]'); if (b) copy(driverText(+b.dataset.copy), 'Hoja copiada. Pégala en el WhatsApp del conductor.'); });
+$('#catalog').addEventListener('change', e => {
+  const f = e.target.dataset.cf, c = f && S.cat.find(x => x.id === e.target.dataset.id); if (!c) return;
+  const v = e.target.value;
+  if (f === 'n' || f === 'u') { if (v.trim()) c[f] = v.trim(); }
+  else if (f === 'a') c.a = v.split(',').map(x => x.trim()).filter(Boolean);
+  else if (f === 'p') c.p = Math.max(0, Math.round((+v || 0) * 100) / 100);
+  else if (f === 's') { const n = Math.max(0, Math.round(+v || 0)); if (n !== c.s) { S.mov.unshift({t:hm(), id:c.id, d:n - c.s, why:'Ajuste manual'}); trimMov(); c.s = n; } }
+  else c[f] = Math.max(0, Math.round(+v || 0));
+  save(); renderStock(); renderShell();
+});
+$('#catalog').addEventListener('click', e => {
+  const b = e.target.closest('[data-delprod]'); if (!b) return;
+  const id = b.dataset.delprod, c = S.cat.find(x => x.id === id); if (!c) return;
+  snap();
+  S.cat = S.cat.filter(x => x.id !== id);
+  for (const x of S.cat) if (x.alt === id) delete x.alt;
+  for (const o of S.orders) { o.lines = o.lines.filter(l => l.id !== id); o.ded = (o.ded || []).filter(l => l.id !== id); }
+  S.orders = S.orders.filter(o => o.lines.length);
+  for (const bar of S.bars) bar.h = (bar.h || []).filter(l => l.id !== id);
+  for (const k in S.ai) S.ai[k].info = S.ai[k].info.filter(l => l.id !== id && l.to !== id);
+  S.mov = S.mov.filter(m => m.id !== id);
+  save(); renderAll(); toast(`${c.n} borrado del catálogo.`, true);
+});
+$('#addProd').addEventListener('submit', e => {
+  e.preventDefault();
+  const n = $('#np-n').value.trim(), u = $('#np-u').value.trim(), p = +$('#np-p').value;
+  if (!n || !u || !(p >= 0)) return;
+  const id = 'p' + Date.now().toString(36), s = Math.max(0, Math.round(+$('#np-s').value || 0));
+  S.cat.push({id, n, u, p:Math.round(p * 100) / 100, iva:21, s, a:$('#np-a').value.split(',').map(x => x.trim()).filter(Boolean)});
+  if (s) S.mov.unshift({t:hm(), id, d:s, why:'Alta de producto'});
+  e.target.reset(); $('#np-s').value = 20;
+  save(); renderAll(); toast(`${n} añadido. La IA ya lo reconoce.`);
+});
+$('#inForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const c = S.cat.find(x => x.id === $('#in-p').value), q = Math.round(+$('#in-q').value || 0);
+  if (!c || q <= 0) return;
+  c.s += q; S.mov.unshift({t:hm(), id:c.id, d:q, why:'Entrada de mercancía'}); trimMov();
+  save(); renderAll(); toast(`Entrada de ${q} en ${c.n}. Stock ahora: ${c.s}.`);
+});
+$('#clients').addEventListener('change', e => { const id = e.target.dataset.route, b = id && B(id); if (b) { b.r = +e.target.value; save(); renderClients(); } });
+$('#clients').addEventListener('click', e => {
+  const d = e.target.closest('[data-delbar]'); if (!d) return;
+  const b = B(d.dataset.delbar); if (!b) return;
+  snap();
+  for (const o of S.orders.filter(o => o.bar === b.id && o.st === 'ok')) restore(o, 'Cliente borrado');
+  S.bars = S.bars.filter(x => x !== b); S.orders = S.orders.filter(o => o.bar !== b.id); delete S.chats[b.id]; delete S.ai[b.id];
+  if (cur === b.id) cur = S.bars[0] ? S.bars[0].id : '';
+  save(); renderAll(); toast(`${b.n} borrado.`, true);
+});
+$('#addBar').addEventListener('submit', e => {
+  e.preventDefault();
+  const n = $('#nb-n').value.trim(), z = $('#nb-z').value.trim(); if (!n || !z) return;
+  const id = 'b' + Date.now().toString(36);
+  S.bars.push({id, n, z, r:+$('#nb-r').value || 0, h:[]});
+  e.target.reset(); cur = id;
+  save(); renderAll(); toast(`${n} añadido. Abre su chat desde WhatsApp.`);
+});
+$('#nameForm').addEventListener('submit', e => { e.preventDefault(); const v = $('#dn').value.trim(); if (v) { S.name = v; save(); renderAll(); toast('Nombre guardado.'); } });
+$('#reset').addEventListener('click', () => { snap(); stopVoice(); tourEnd(); S = defaults(); cur = S.bars[0].id; editing = null; save(); renderAll(); toast('Demo devuelta a los datos de ejemplo.', true); });
+$('#tundo').addEventListener('click', () => {
+  if (!undoSnap) return;
+  try { S = JSON.parse(undoSnap); } catch (e) { return; }
+  undoSnap = null; if (!B(cur)) cur = S.bars[0] ? S.bars[0].id : '';
+  editing = null; save(); renderAll(); $('#toast').hidden = true;
+});
+$('#tclose').addEventListener('click', () => { $('#toast').hidden = true; });
+$('#tourBtn').addEventListener('click', () => tourGo(0));
+$('#simBtn').addEventListener('click', simulate);
+$('#cq').addEventListener('input', e => { cq = e.target.value; renderConvs(); });
+$('#roiForm').addEventListener('input', e => { const k = e.target.dataset.roi; if (k) { S.roi[k] = Math.max(0, +e.target.value || 0); save(); renderAhorro(); } });
+$('#reorder').addEventListener('click', e => {
+  const b = e.target.closest('[data-ro]'); if (!b) return;
+  const need = reorderList(); if (!need.length) return;
+  if (b.dataset.ro === 'copy') { copy(`${S.name}\nPedido a proveedor · ${new Date().toLocaleDateString('es-ES')}\n\n${need.map(({c, q}) => `- ${q} × ${c.n} (${c.u})`).join('\n')}`, 'Pedido copiado. Pégalo en el WhatsApp o el correo del proveedor.'); return; }
+  snap();
+  for (const {c, q} of need) { c.s += q; S.mov.unshift({t:hm(), id:c.id, d:q, why:'Llegada del proveedor'}); }
+  trimMov(); save(); renderAll(); toast(`Stock repuesto en ${need.length} ${need.length === 1 ? 'producto' : 'productos'}.`, true);
+});
+function exportRows() {
+  const head = ['Pedido', 'Hora', 'Cliente', 'Zona', 'Camión', 'Estado', 'Producto', 'Formato', 'Cantidad', 'Precio', 'IVA %', 'Importe sin IVA'];
+  return [head, ...S.orders.flatMap(o => { const b = B(o.bar) || {n:'', z:'', r:0}; return o.lines.map(l => { const p = P(l.id); return [o.id, o.t, b.n, b.z, ROUTES[b.r], o.st === 'ok' ? 'Confirmado' : 'Esperando al bar', p.n, p.u, l.q, p.p, p.iva, Math.round(l.q * p.p * 100) / 100]; }); })];
+}
+const cell = v => typeof v === 'number' ? String(v).replace('.', ',') : String(v);
+$('#csvBtn').addEventListener('click', async () => {
+  if (!S.orders.length) { toast('Todavía no hay pedidos.'); return; }
+  const csv = '\ufeff' + exportRows().map(r => r.map(v => { const x = cell(v); return /[;"\n]/.test(x) ? `"${x.replace(/"/g, '""')}"` : x; }).join(';')).join('\r\n');
+  const d = new Date(); d.setDate(d.getDate() + 1);
+  const filename = `pedidos-${d.toISOString().slice(0, 10)}.csv`, dl = await dlP;
+  if (dl) {
+    try { await dl.save({filename, data:csv}); toast('Archivo guardado. Se abre con Excel.'); }
+    catch (e) { if (!e || e.code !== 'declined') toast('No se pudo guardar aquí. Usa "Copiar pedidos para pegar en Excel".'); }
+    return;
+  }
+  try {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8'}));
+    a.download = filename;
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+    toast('Archivo descargado. Se abre con Excel.');
+  } catch (e) { toast('Este navegador no deja descargar. Usa "Copiar pedidos para pegar en Excel".'); }
+});
+$('#tsvBtn').addEventListener('click', () => {
+  if (!S.orders.length) { toast('Todavía no hay pedidos.'); return; }
+  copy(exportRows().map(r => r.map(v => cell(v).replace(/[\t\n]/g, ' ')).join('\t')).join('\n'), 'Pedidos copiados. Abre Excel y pega con Ctrl+V.');
+});
+$('#tourNext').addEventListener('click', () => tourGo(tourI + 1));
+$('#tourEnd').addEventListener('click', tourEnd);
+
+if (window.innerWidth > 900) mtab = 'chat';
+setView(location.hash.slice(1) || 'whatsapp');
+}
+</script>
+</body>
+</html>

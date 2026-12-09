@@ -1,0 +1,26 @@
+{
+  "company": "Distribuciones Costa del Sol",
+  "products": [
+    {"id": "coca33", "name": "Coca-Cola lata 33 cl", "unit": "caja 24", "price": 14.90, "vat": 21, "aliases": ["coca cola", "cocacola", "coca", "cocas"]},
+    {"id": "coca0", "name": "Coca-Cola Zero lata 33 cl", "unit": "caja 24", "price": 14.90, "vat": 21, "aliases": ["coca zero", "coca cola zero", "cocas zero"]},
+    {"id": "fanta", "name": "Fanta naranja lata 33 cl", "unit": "caja 24", "price": 13.50, "vat": 21, "aliases": ["fanta naranja", "fanta", "fantas"]},
+    {"id": "agua50", "name": "Agua mineral 50 cl", "unit": "pack 24", "price": 5.20, "vat": 10, "aliases": ["botellines de agua", "agua", "aguas"]},
+    {"id": "cruz30", "name": "Cruzcampo barril 30 L", "unit": "barril", "price": 78.00, "vat": 21, "aliases": ["cruzcampo", "cruz campo", "cruzcampos"]},
+    {"id": "vict33", "name": "Victoria botellin 33 cl", "unit": "caja 24", "price": 19.80, "vat": 21, "aliases": ["victoria", "victorias", "quintos"]},
+    {"id": "alham", "name": "Alhambra Especial 33 cl", "unit": "caja 24", "price": 21.40, "vat": 21, "aliases": ["alhambra", "alhambras"]},
+    {"id": "tinto", "name": "Vino tinto Rioja crianza", "unit": "caja 6", "price": 39.00, "vat": 21, "aliases": ["vino tinto", "rioja", "tinto"]},
+    {"id": "blanco", "name": "Vino blanco Rueda verdejo", "unit": "caja 6", "price": 33.00, "vat": 21, "aliases": ["vino blanco", "rueda", "verdejo"]},
+    {"id": "tonica", "name": "Tonica 20 cl", "unit": "caja 24", "price": 16.80, "vat": 21, "aliases": ["tonica", "tonicas"]},
+    {"id": "hielo", "name": "Hielo en cubitos 2 kg", "unit": "bolsa", "price": 1.60, "vat": 10, "aliases": ["bolsas de hielo", "hielo"]},
+    {"id": "cafe", "name": "Cafe en grano 1 kg", "unit": "kilo", "price": 17.50, "vat": 10, "aliases": ["cafe en grano", "cafe"]},
+    {"id": "servi", "name": "Servilletas 30x30", "unit": "paquete 100", "price": 2.10, "vat": 21, "aliases": ["servilletas", "servilleta"]}
+  ],
+  "customers": [
+    {"id": "pepe", "name": "Bar Pepe", "phone": "34600000001", "usual": {"servi": 4, "coca33": 2, "hielo": 10}},
+    {"id": "caleta", "name": "Restaurante La Caleta", "phone": "34600000002", "usual": {"tinto": 2, "blanco": 2, "agua50": 3}},
+    {"id": "sol", "name": "Cafeteria Sol", "phone": "34600000003", "usual": {"cafe": 3, "servi": 3}},
+    {"id": "mirador", "name": "Chiringuito El Mirador", "phone": "34600000004", "usual": {"cruz30": 2, "hielo": 20, "tonica": 3}},
+    {"id": "arcos", "name": "Taberna Los Arcos", "phone": "34600000005", "usual": {"cruz30": 1, "tonica": 2, "hielo": 15}},
+    {"id": "lola", "name": "Bar La Lola", "phone": "34600000006", "usual": {"coca33": 3, "fanta": 1, "agua50": 2}}
+  ]
+}
