@@ -2,26 +2,27 @@
 
 | Engine | Exact order | Line precision | Line recall | Unknown item flagged | p50 | p95 | Cost |
 |---|---|---|---|---|---|---|---|
-| rules | **82%** | 92% | 90% | 0% | 1.0 ms | 1 ms | $0.000 |
+| rules | **82%** | 92% | 90% | 0% | 1.0 ms | 2 ms | $0.000 |
+| claude | **100%** | 100% | 100% | 100% | 1697.5 ms | 4641 ms | $0.144 |
 
 ## Exact match by case type
 
-| Type | rules |
-|---|---|
-| asr | 2/4 |
-| chitchat | 3/3 |
-| edit | 6/10 |
-| ellipsis | 0/1 |
-| idiom | 4/4 |
-| no_qty | 1/1 |
-| not_found | 4/4 |
-| pending | 5/7 |
-| self_correction | 0/1 |
-| simple | 16/16 |
-| slang | 3/3 |
-| telegraphic | 1/1 |
-| usual | 4/6 |
-| word_order | 0/1 |
+| Type | rules | claude |
+|---|---|---|
+| asr | 2/4 | 4/4 |
+| chitchat | 3/3 | 3/3 |
+| edit | 6/10 | 10/10 |
+| ellipsis | 0/1 | 1/1 |
+| idiom | 4/4 | 4/4 |
+| no_qty | 1/1 | 1/1 |
+| not_found | 4/4 | 4/4 |
+| pending | 5/7 | 7/7 |
+| self_correction | 0/1 | 1/1 |
+| simple | 16/16 | 16/16 |
+| slang | 3/3 | 3/3 |
+| telegraphic | 1/1 | 1/1 |
+| usual | 4/6 | 6/6 |
+| word_order | 0/1 | 1/1 |
 
 ## rules: 9 wrong
 
@@ -34,3 +35,6 @@
 - #37 "perfecto pero que el hielo sean veinte" expected `{'servi': 4, 'coca33': 2, 'hielo': 20}` got `{'servi': 4, 'coca33': 2, 'hielo': 1}`
 - #45 "lo de siempre pero dos barriles en vez de uno" expected `{'cruz30': 2, 'tonica': 2, 'hielo': 15}` got `{'cruz30': 1, 'tonica': 2, 'hielo': 15}`
 - #49 "dos cajas de victoria y dos de alambra" expected `{'vict33': 2, 'alham': 2}` got `{'vict33': 2}`
+
+## claude: 0 wrong
+

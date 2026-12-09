@@ -64,11 +64,17 @@ product **and** every quantity match. Full breakdown and every miss: [evals/resu
 | Engine | Exact order | Line precision | Line recall | p50 latency | Cost per 50 orders |
 |---|---|---|---|---|---|
 | Rule-based parser | 82% | 92% | 90% | 1 ms | $0 |
-| Claude Opus 5.5 | _run pending_ | | | | |
+| Claude Opus 5.5 (`effort: low`) | **100%** | 100% | 100% | 1.7 s | $0.14 |
 
 The rules already handle plain orders well (16 of 16). They fail exactly where bars stop talking
 like a form: edits to an open order, corrections, "coca cola cero" vs "coca cola", word order.
-That gap is what the LLM is paid for.
+That gap is what the LLM is paid for: 9 orders out of 50 that would have shipped wrong, fixed for
+about a third of a cent per order. It also flagged all 4 products not in the catalog, which the rules
+silently drop.
+
+**Caveat.** 50 cases written by one person is a small, friendly set, and Claude saturates it. The next
+step is a harder set built from real transcribed voice notes, where Whisper errors and background noise
+come in.
 
 Reproduce:
 
