@@ -15,9 +15,19 @@ This project replaces that step:
 4. The bar gets the order back with prices and confirms it with "sí".
 5. The confirmed order lands in the database and exports as CSV for the warehouse.
 
-**[Live demo](https://juangpazx.github.io/pedidos-por-voz/)** · [Eval results](evals/results.md) · [60-second video](#video)
+**[Live demo](https://juangpazx.github.io/pedidos-por-voz/)** · **[60-second video](https://juangpazx.github.io/pedidos-por-voz/demo.mp4)** · [Eval results](evals/results.md)
 
-<!-- TODO before publishing: demo GIF here -->
+[![A bar's voice note becomes a priced order](media/demo.gif)](https://juangpazx.github.io/pedidos-por-voz/demo.mp4)
+
+<sub>Recorded against the real backend: the badge says "IA conectada" because Claude is reading every order.</sub>
+
+## Screenshots
+
+| What the bar said, what the AI understood, stock and price | Truck loading sheet built from confirmed orders |
+|---|---|
+| ![Order pane](media/order.png) | ![Loading sheet](media/loading.png) |
+
+![Eval results: rules 82% / 78%, Claude 100% / 100%](media/card_results.png)
 
 ## Architecture
 
@@ -151,11 +161,11 @@ evals/
   run_eval.py      scores both engines, writes results.md
 docs/
   index.html       the browser demo (GitHub Pages)
+  demo.mp4         60-second walkthrough
+media/
+  record.py        records the guided tour with Playwright, takes the screenshots
+  cards.html       title, results and end cards for the video
 ```
-
-## Video
-
-<!-- TODO: link to 60-second walkthrough -->
 
 ## Stack
 
